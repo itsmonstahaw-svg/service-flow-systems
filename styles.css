@@ -3889,9 +3889,10 @@ body { background: var(--dark); color: var(--text-soft); }
 
 /* new landing-page headline sizing, calibrated from measured line widths so it holds 2 lines
    (desktop/tablet) or 3 short lines (phones) at every width */
-.hero-title-gold.hero-title-v2 { font-size: clamp(0.85rem, calc(4.78vw - 2.3px), 2.05rem); }
+.hero-title-gold.hero-title-v2 { font-size: clamp(1.3rem, 4.2vw, 2.6rem); line-height: 1.15; }
+.hero-title-v2 .ht-line { white-space: nowrap; }
 @media (max-width: 600px) {
-  .hero-title-gold.hero-title-v2 { font-size: min(calc(6.56vw - 3.15px), 1.65rem); }
+  .hero-title-gold.hero-title-v2 { font-size: min(8vw, 2rem); }
 }
 
 /* the call link now sits straight under the headline/phone row */

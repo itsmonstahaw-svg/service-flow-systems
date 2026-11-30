@@ -1346,6 +1346,16 @@ body {
   color: var(--black);
 }
 
+.work-card-niche {
+  display: block;
+  margin-top: -12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
 .work-cta {
   margin-top: 8px;
 }

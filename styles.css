@@ -4154,3 +4154,31 @@ body { background: var(--dark); color: var(--text-soft); }
 .ga-t1 { top: 40%; } .ga-t2 { bottom: auto; top: 60%; }
 @media (max-width: 640px) { .ga-t1 { top: 44%; bottom: auto; right: 6px; } }
 @media (max-width: 640px) { .ga-t1 { top: 60%; } }
+.ga-chart { background: rgba(255,255,255,.025); border: 1px solid rgba(251,185,23,.22); border-radius: 18px; padding: 28px 22px 14px; }
+.ga-wide { max-width: 1060px; margin: 0 auto; }
+.ga-cv { fill: #fbb917; font: 700 17px Inter, sans-serif; }
+.ga-cx { fill: rgba(255,255,255,.45); font: 500 14px Inter, sans-serif; }
+.ga-cl { fill: #fff; font: 600 15px Inter, sans-serif; }
+.ga-tl { font: 600 19px Inter, sans-serif; }
+.ga-legend { display: flex; gap: 26px; margin: 22px 0 14px; color: #fff; font-size: .95rem; }
+.ga-legend i { display: inline-block; vertical-align: middle; margin-right: 8px; }
+.ga-legend .sq { width: 16px; height: 12px; background: #fbb917; border-radius: 2px; }
+.ga-legend .ln { width: 22px; border-top: 3px dashed #fff; }
+.ga-small { font-size: .85rem !important; color: var(--text-mute); }
+.ga-bar rect, .ga-bar text { transform-box: fill-box; transform-origin: bottom; }
+.ga-anim .ga-bar { opacity: 0; transform: translateY(20px); transition: opacity .5s ease var(--d), transform .6s cubic-bezier(.2,.8,.2,1) var(--d); }
+.ga-anim .ga-dot { opacity: 0; transition: opacity .4s ease var(--d); }
+.ga-anim .ga-line { stroke-dashoffset: 1; stroke-dasharray: 1 1; }
+.ga-anim .ga-tl { opacity: 0; transition: opacity .6s ease 1.4s; }
+.ga-in .ga-bar { opacity: 1; transform: none; }
+.ga-in .ga-dot { opacity: 1; }
+.ga-in .ga-line { animation: gaDraw 1.6s ease forwards .5s; }
+.ga-in .ga-l2 { animation-delay: 1s; }
+.ga-in .ga-tl { opacity: 1; }
+@keyframes gaDraw { to { stroke-dashoffset: 0; } }
+.ga-in path.ga-line[stroke-dasharray="7 7"] { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ga-anim .ga-bar, .ga-anim .ga-dot, .ga-anim .ga-tl { opacity: 1; transform: none; } .ga-anim .ga-line { stroke-dashoffset: 0; } }
+.ga-anim .ga-dash { opacity: 0; transition: opacity .8s ease .7s; }
+.ga-in .ga-dash { opacity: 1; }
+.ga-cl { paint-order: stroke; stroke: #0b0d14; stroke-width: 5px; stroke-linejoin: round; }
+@media (max-width: 640px) { .ga-tl { font-size: 38px; } .ga-cl, .ga-cv { font-size: 26px; } .ga-cx { font-size: 22px; } .ga-chart { padding: 18px 10px 8px; } }

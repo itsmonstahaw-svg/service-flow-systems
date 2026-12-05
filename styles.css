@@ -4137,3 +4137,20 @@ body { background: var(--dark); color: var(--text-soft); }
   .ga-step:not(:last-child)::after { display: none; }
   .ga-t1 { right: 6px; top: auto; bottom: -26px; } .ga-t2 { display: none; }
 }
+.ga-caret { display: inline-block; width: 2px; height: 1.1em; background: #202124; margin-left: 2px; vertical-align: -2px; animation: gaBlink 1s steps(1) infinite; }
+@keyframes gaBlink { 50% { opacity: 0; } }
+.ga-ad { transition: opacity .45s ease, transform .45s ease; }
+.ga-ad.ga-hide { opacity: 0; transform: translateY(10px); }
+.ga-ad .btns span { transition: transform .15s ease, box-shadow .2s ease; }
+.ga-ad .btns span.ga-press { transform: scale(.94); box-shadow: 0 0 0 6px rgba(26,115,232,.25); }
+.ga-count { display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px -22px -22px; background: #0b0d14; border-radius: 0 0 20px 20px; }
+.ga-count div { text-align: center; padding: 14px 6px; border-right: 1px solid rgba(255,255,255,.08); }
+.ga-count div:last-child { border-right: 0; }
+.ga-count b { display: block; color: #fbb917; font-size: 1.6rem; font-weight: 800; font-family: Georgia, serif; }
+.ga-count span { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+.ga-bump { animation: gaBumpA .5s ease; }
+@keyframes gaBumpA { 40% { transform: scale(1.25); color: #fff; } }
+.ga-t2 { bottom: 60px; }
+.ga-t1 { top: 40%; } .ga-t2 { bottom: auto; top: 60%; }
+@media (max-width: 640px) { .ga-t1 { top: 44%; bottom: auto; right: 6px; } }
+@media (max-width: 640px) { .ga-t1 { top: 60%; } }

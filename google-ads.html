@@ -79,17 +79,18 @@
       </div>
       <div data-animate>
         <div class="ga-serp">
-          <div class="ga-serp-bar"><b>G</b> roofer near me</div>
-          <div class="ga-ad">
+          <div class="ga-serp-bar"><b>G</b> <span id="gaQ">roofer near me</span><span class="ga-caret"></span></div>
+          <div class="ga-ad" id="gaAd">
             <small>Sponsored</small>
             <h4>Roof Repair &amp; Replacement | Free Same-Day Quote</h4>
             <div class="st">★★★★★ <span style="color:#5f6368">5.0 (48 reviews) · Licensed &amp; insured</span></div>
-            <div class="btns"><span>📞 Call</span><span>Get a quote</span></div>
+            <div class="btns"><span id="gaCall">📞 Call</span><span>Get a quote</span></div>
           </div>
           <div class="ga-org"><i></i><i></i><i style="width:80%"></i></div>
           <div class="ga-org"><i></i><i style="width:70%"></i></div>
           <div class="ga-toast ga-t1"><span class="ic">📞</span><div>New call<em>From Google Ads</em></div></div>
           <div class="ga-toast ga-t2"><span class="ic">📋</span><div>Quote request<em>Roof leak, needs it fixed</em></div></div>
+          <div class="ga-count"><div><b id="gaC1">60</b><span>Clicks</span></div><div><b id="gaC2">41</b><span>Calls</span></div><div><b id="gaC3">27</b><span>Booked jobs</span></div></div>
         </div>
       </div>
     </div>
@@ -304,5 +305,27 @@
   </footer>
 
   <script src="script.js"></script>
+<script>
+(function(){
+  var q=document.getElementById('gaQ'),ad=document.getElementById('gaAd'),call=document.getElementById('gaCall');
+  if(!q||!ad)return;
+  var c=[document.getElementById('gaC1'),document.getElementById('gaC2'),document.getElementById('gaC3')];
+  var text='roofer near me',reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce)return;
+  function bump(el){el.textContent=(+el.textContent)+1;el.classList.remove('ga-bump');void el.offsetWidth;el.classList.add('ga-bump');}
+  function cycle(){
+    ad.classList.add('ga-hide');call.classList.remove('ga-press');q.textContent='';
+    var i=0,t=setInterval(function(){q.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(t);
+      setTimeout(function(){ad.classList.remove('ga-hide');},350);
+      setTimeout(function(){bump(c[0]);},1100);
+      setTimeout(function(){call.classList.add('ga-press');bump(c[1]);},1900);
+      setTimeout(function(){bump(c[2]);},2900);
+    }},70);
+    setTimeout(cycle,6800);
+  }
+  setTimeout(cycle,800);
+})();
+</script>
+
 </body>
 </html>

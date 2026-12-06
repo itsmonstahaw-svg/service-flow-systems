@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /tools/
+Disallow: /demo/
+Disallow: /demo-builder.html
 
 User-agent: Googlebot
 Allow: /

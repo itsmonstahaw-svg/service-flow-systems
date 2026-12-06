@@ -9,7 +9,7 @@ const CLIENTS = [
   { id: "air-time", query: "Air Time Mechanical, Inc. Concord CA", phone: "(925) 639-5233" },
   { id: "big-brother", query: "A Big Brother Company Middleburg Heights OH", phone: "(216) 446-1541" },
   { id: "clausers", query: "Clauser's Service Center Auburn PA", phone: "(570) 671-1237" },
-  { id: "powers", query: "Powers Mobile Detailing Service", name: "Powers Mobile Detailing Service", phone: "(256) 464-1721" },
+  { id: "powers", query: "Powers Mobile Detailing Service", name: "Powers Mobile Detailing Service", cid: "951868822512094263", phone: "(256) 464-1721" },
   { id: "onsite", query: "On-Site Mobile Mechanic Brook Park OH", phone: "(216) 385-9297" },
   { id: "a1", query: "A1 Auto Mobile Repair LLC Enigma GA", phone: "(229) 848-0682" },
   { id: "crusader", query: "Crusader Lighting & Electrical Morton Grove IL", phone: "(773) 808-8875" },
@@ -33,14 +33,34 @@ async function places(path, key, init = {}) {
   return d;
 }
 
+// A Google listing's CID (from a Maps or Search link) pins the exact listing: follow its Maps redirect to get its coordinates.
+async function cidLocation(cid) {
+  let url = `https://maps.google.com/?cid=${cid}`;
+  for (let i = 0; i < 5; i++) {
+    const r = await fetch(url, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0" } });
+    const loc = r.headers.get("location");
+    const text = loc || (await r.text());
+    const m = text.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || text.match(/center=(-?\d+\.\d+)%2C(-?\d+\.\d+)/);
+    if (m) return { latitude: +m[1], longitude: +m[2] };
+    if (!loc) return null;
+    url = new URL(loc, url).toString();
+  }
+  return null;
+}
+
 async function findId(c, key) {
+  const body = { textQuery: c.query, maxResultCount: 10 };
+  const at = c.cid ? await cidLocation(c.cid).catch(() => null) : null;
+  if (at) body.locationBias = { circle: { center: at, radius: 2000 } };
   const d = await places("/places:searchText", key, {
     method: "POST",
-    headers: { "content-type": "application/json", "X-Goog-FieldMask": "places.id,places.nationalPhoneNumber,places.displayName" },
-    body: JSON.stringify({ textQuery: c.query, maxResultCount: 5 }),
+    headers: { "content-type": "application/json", "X-Goog-FieldMask": "places.id,places.nationalPhoneNumber,places.displayName,places.googleMapsUri" },
+    body: JSON.stringify(body),
   });
   const list = d.places || [];
   const digits = (s) => String(s || "").replace(/\D/g, "");
+  const byCid = c.cid && list.find((p) => String(p.googleMapsUri || "").includes(`cid=${c.cid}`));
+  if (byCid) return byCid.id;
   const byName = c.name && list.find((p) => (p.displayName?.text || "").trim().toLowerCase() === c.name.toLowerCase());
   const byPhone = c.phone && list.find((p) => digits(p.nationalPhoneNumber) === digits(c.phone));
   return (byName || byPhone || list[0] || {}).id || null;
@@ -53,10 +73,10 @@ export default async (req) => {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
 
-  const cached = await store.get("latest-v3", { type: "json" });
+  const cached = await store.get("latest-v4", { type: "json" });
   if (cached && now - new Date(cached.builtAt) < CACHE_HOURS * 3600e3) return json(cached);
 
-  const ids = (await store.get("ids-v2", { type: "json" })) || {};
+  const ids = (await store.get("ids-v3", { type: "json" })) || {};
   const rows = [];
   for (const c of CLIENTS) {
     try {
@@ -90,7 +110,7 @@ export default async (req) => {
       rows.push({ client_id: c.id, found: false, error: String(e.message || e).slice(0, 200) });
     }
   }
-  await store.setJSON("ids-v2", ids);
+  await store.setJSON("ids-v3", ids);
 
   // Daily review-count history, kept for 400 days.
   const hist = (await store.get("history", { type: "json" })) || {};
@@ -114,7 +134,7 @@ export default async (req) => {
     r.score = Math.round(checks.filter(Boolean).length / checks.length * 100);
   }
   const out = { builtAt: now.toISOString(), rows };
-  await store.setJSON("latest-v3", out);
+  await store.setJSON("latest-v4", out);
   return json(out);
 };
 

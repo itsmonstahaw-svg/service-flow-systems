@@ -74,7 +74,7 @@ export default async (req) => {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
 
-  const cached = await store.get("latest-v5", { type: "json" });
+  const cached = await store.get("latest-v6", { type: "json" });
   if (cached && now - new Date(cached.builtAt) < CACHE_HOURS * 3600e3) return json(cached);
 
   const ids = (await store.get("ids-v4", { type: "json" })) || {};
@@ -131,11 +131,21 @@ export default async (req) => {
     r.gained_7d = w ? r.reviews - w.n : null;
     r.gained_30d = m ? r.reviews - m.n : null;
     r.tracking_since = first;
-    const checks = [r.has_hours, r.has_website, r.has_phone, r.has_description, r.photos >= 10, r.reviews >= 10, (r.rating || 0) >= 4.5, !!r.newest_review && (now - new Date(r.newest_review)) < 30 * 864e5];
-    r.score = Math.round(checks.filter(Boolean).length / checks.length * 100);
+    const recent = !!r.newest_review && (now - new Date(r.newest_review)) < 30 * 864e5;
+    const checks = [
+      ["hours", r.has_hours, "Add opening hours"],
+      ["website", r.has_website, "Add the website link"],
+      ["phone", r.has_phone && r.phone_match !== false, r.has_phone ? "Make the Google phone match the website" : "Add the phone number"],
+      ["photos", r.photos >= 10, "Upload real job photos (10+)"],
+      ["reviews", r.reviews >= 10, `Get to 10+ reviews (${r.reviews} now)`],
+      ["rating", (r.rating || 0) >= 4.5, "Lift the rating to 4.5+ with more happy-customer reviews"],
+      ["recent", recent, "Get a new review this month"],
+    ];
+    r.todo = checks.filter((c) => !c[1]).map((c) => c[2]);
+    r.score = Math.round(checks.filter((c) => c[1]).length / checks.length * 100);
   }
   const out = { builtAt: now.toISOString(), rows };
-  await store.setJSON("latest-v5", out);
+  await store.setJSON("latest-v6", out);
   return json(out);
 };
 

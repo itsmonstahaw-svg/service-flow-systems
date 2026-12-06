@@ -61,6 +61,7 @@ async function findId(c, key) {
   const digits = (s) => String(s || "").replace(/\D/g, "");
   const byCid = c.cid && list.find((p) => String(p.googleMapsUri || "").includes(`cid=${c.cid}`));
   if (byCid) return byCid.id;
+  if (c.cid) return null; // pinned listing not in Google's Places data: never fall back to a different listing
   const byName = c.name && list.find((p) => (p.displayName?.text || "").trim().toLowerCase() === c.name.toLowerCase());
   const byPhone = c.phone && list.find((p) => digits(p.nationalPhoneNumber) === digits(c.phone));
   return (byName || byPhone || list[0] || {}).id || null;
@@ -73,15 +74,15 @@ export default async (req) => {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
 
-  const cached = await store.get("latest-v4", { type: "json" });
+  const cached = await store.get("latest-v5", { type: "json" });
   if (cached && now - new Date(cached.builtAt) < CACHE_HOURS * 3600e3) return json(cached);
 
-  const ids = (await store.get("ids-v3", { type: "json" })) || {};
+  const ids = (await store.get("ids-v4", { type: "json" })) || {};
   const rows = [];
   for (const c of CLIENTS) {
     try {
       if (!ids[c.id]) { ids[c.id] = await findId(c, key); }
-      if (!ids[c.id]) { rows.push({ client_id: c.id, found: false }); continue; }
+      if (!ids[c.id]) { rows.push({ client_id: c.id, found: false, note: c.cid ? "This listing is not in Google's Places data yet" : "Listing not found on Google" }); continue; }
       const p = await places(`/places/${encodeURIComponent(ids[c.id])}`, key, { headers: { "X-Goog-FieldMask": FIELDS } });
       const reviews = (p.reviews || []).slice().sort((a, b) => String(b.publishTime).localeCompare(String(a.publishTime)));
       rows.push({
@@ -110,7 +111,7 @@ export default async (req) => {
       rows.push({ client_id: c.id, found: false, error: String(e.message || e).slice(0, 200) });
     }
   }
-  await store.setJSON("ids-v3", ids);
+  await store.setJSON("ids-v4", ids);
 
   // Daily review-count history, kept for 400 days.
   const hist = (await store.get("history", { type: "json" })) || {};
@@ -134,7 +135,7 @@ export default async (req) => {
     r.score = Math.round(checks.filter(Boolean).length / checks.length * 100);
   }
   const out = { builtAt: now.toISOString(), rows };
-  await store.setJSON("latest-v4", out);
+  await store.setJSON("latest-v5", out);
   return json(out);
 };
 

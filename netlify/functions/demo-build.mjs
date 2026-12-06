@@ -5,7 +5,7 @@ import { getStore } from "@netlify/blobs";
 const PLACES = "https://places.googleapis.com/v1";
 const FIELDS = [
   "id", "displayName", "formattedAddress", "addressComponents", "nationalPhoneNumber", "websiteUri",
-  "rating", "userRatingCount", "regularOpeningHours", "primaryType", "primaryTypeDisplayName", "types",
+  "rating", "userRatingCount", "regularOpeningHours", "currentOpeningHours", "primaryType", "primaryTypeDisplayName", "types",
   "photos", "editorialSummary", "googleMapsUri", "location", "reviews",
 ].join(",");
 
@@ -146,7 +146,9 @@ function render(p, photos, opts) {
   const chips = PRAISE.map(([l, re]) => [l, (allText.match(new RegExp(re.source, "gi")) || []).length]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
   const about = p.editorialSummary?.text
     || `${name} helps homeowners and businesses in ${city || "the area"} and nearby towns with ${trade.trade.toLowerCase()}. We show up when we say we will, explain your options in plain English, and do the job right the first time.`;
-  const hours = (p.regularOpeningHours?.weekdayDescriptions || []).map((h) => { const i = h.indexOf(":"); return [h.slice(0, i), h.slice(i + 1).trim()]; });
+  const DEFAULT_HOURS = ["Monday: 8:00 AM – 5:00 PM", "Tuesday: 8:00 AM – 5:00 PM", "Wednesday: 8:00 AM – 5:00 PM", "Thursday: 8:00 AM – 5:00 PM", "Friday: 8:00 AM – 5:00 PM", "Saturday: 9:00 AM – 1:00 PM", "Sunday: Closed"];
+  const hoursRaw = p.regularOpeningHours?.weekdayDescriptions || p.currentOpeningHours?.weekdayDescriptions || [];
+  const hours = (hoursRaw.length ? hoursRaw : DEFAULT_HOURS).map((h) => { const i = h.indexOf(":"); return [h.slice(0, i), h.slice(i + 1).trim()]; });
   const stars = (n) => "★★★★★".slice(0, Math.round(n || 5)) + "☆☆☆☆☆".slice(0, 5 - Math.round(n || 5));
   const year = new Date().getFullYear();
   const credits = [...new Set(photos.map((x) => x.by).filter(Boolean))].slice(0, 6).join(", ");
@@ -185,7 +187,7 @@ header.stuck{position:fixed;top:0;background:rgba(5,8,15,.94);backdrop-filter:bl
 header.stuck .nav{padding:12px 22px}
 .nav{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;gap:16px}
 .brand{font-family:'Archivo Black',sans-serif;color:#fff;font-size:22px;text-decoration:none;line-height:1.05}.brand small{display:block;font-family:Inter;font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--c);text-transform:uppercase}
-.links{display:flex;gap:22px}.links a{color:#fff;text-decoration:none;font-weight:600;font-size:15px}.links a:hover{color:var(--c)}
+.links{display:flex;gap:20px}.links a,.nav .btn{white-space:nowrap}.links a{color:#fff;text-decoration:none;font-weight:600;font-size:15px}.links a:hover{color:var(--c)}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--c);color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:6px;border:0;cursor:pointer;font-size:15px}
 .btn.ghost{background:#fff;color:var(--c)}.btn.line{background:transparent;border:1px solid rgba(255,255,255,.5)}
 .hero{position:relative;min-height:760px;display:flex;align-items:center;color:#fff;background:#0b1220 center/cover no-repeat}
@@ -243,7 +245,7 @@ details p{color:#475569;line-height:1.65;margin:10px 0 0}.still{margin-top:22px;
 .r .who{display:flex;gap:10px;align-items:center;border-top:1px solid rgba(255,255,255,.1);padding-top:14px;margin-top:auto;font-weight:700;font-size:13px}
 .r .av{width:30px;height:30px;border-radius:50%;background:#0b1220;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;font-size:11px;overflow:hidden}.r .av img{width:100%;height:100%;object-fit:cover}
 .r small{color:#94a3b8;font-weight:400;display:block;font-size:11px}
-.arrow{position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:#111318;border:1px solid rgba(255,255,255,.2);color:#fff;cursor:pointer;font-size:18px}
+.arrow.prev{left:-6px;right:auto}.arrow.off{opacity:0;pointer-events:none}.arrow{transition:opacity .2s;position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:#111318;border:1px solid rgba(255,255,255,.2);color:#fff;cursor:pointer;font-size:18px}
 .leave{max-width:360px;margin:44px auto 0;background:#111318;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:22px;text-align:center}
 .leave h3{font-family:Manrope,sans-serif;font-weight:800;font-size:21px;margin:0}.leave .s{color:#f5b301;font-size:20px;letter-spacing:2px;margin:6px 0 14px}
 .leave .btn{border-radius:999px;padding:11px 26px;font-size:13px;font-weight:600;letter-spacing:.04em}
@@ -272,7 +274,7 @@ footer{background:var(--dark);color:#94a3b8;padding:46px 0 26px;font-size:14px}
 .cwb{padding:14px 16px 16px}.msg{display:flex;gap:6px;margin-bottom:12px}.msg p{margin:0;background:#e8eefb;border-radius:14px 14px 14px 4px;padding:12px;font-size:13px;line-height:1.5}
 .cw label{display:block;font-size:12px;font-weight:600;margin:12px 0 6px;color:#334155}.cw input,.cw textarea{width:100%;border:1px solid #d6dbe4;border-radius:6px;padding:10px;font:inherit;font-size:13px}.cw textarea{min-height:68px}
 .cw .btn{width:100%;justify-content:center;margin-top:12px;font-size:14px}.cwn{font-size:11px;color:#64748b;margin-top:8px;text-align:center}
-@media (max-width:1000px){.links{display:none}.hero .wrap,.about .wrap,.faqa .wrap{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.collage{height:400px}.collage .a{height:340px}.steps{grid-template-columns:1fr 1fr}.steps:before{display:none}.fgrid{grid-template-columns:1fr 1fr}.fcard{grid-row:auto}.gal{grid-template-columns:1fr 1fr}}
+@media (max-width:1160px){.links{display:none}}@media (max-width:1000px){.hero .wrap,.about .wrap,.faqa .wrap{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.collage{height:400px}.collage .a{height:340px}.steps{grid-template-columns:1fr 1fr}.steps:before{display:none}.fgrid{grid-template-columns:1fr 1fr}.fcard{grid-row:auto}.gal{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.grid,.fgrid{grid-template-columns:1fr}.nav .btn.ghost{display:none}.steps{grid-template-columns:1fr}}
 </style></head><body>
 <div class="demo-bar">Website preview built for ${esc(name)} by Service Flow Systems</div>
@@ -326,7 +328,7 @@ ${chips.length ? `<div class="mention">Customers consistently mention ${chips.ma
 <div class="track"><div class="rv" id="rv">${reviews.map((r) => { const n = r.authorAttribution?.displayName || "Google user"; return `<div class="r"><div class="top"><span class="s">${stars(r.rating)}</span><b style="color:#cbd5e1">G</b></div>
 <p>${esc(rtext(r))}</p><button class="full" onclick="this.parentNode.classList.toggle('open');this.textContent=this.parentNode.classList.contains('open')?'Show less':'Read full'">Read full</button>
 <div class="who"><span class="av">${r.authorAttribution?.photoUri ? `<img src="${esc(r.authorAttribution.photoUri)}" alt="">` : esc(n[0])}</span><div>${esc(n)}<small>Review from Google</small></div></div></div>`; }).join("")}</div>
-<button class="arrow" aria-label="Next" onclick="document.getElementById('rv').scrollBy({left:290,behavior:'smooth'})">&rsaquo;</button></div>
+<button class="arrow prev" id="rvp" aria-label="Previous" onclick="document.getElementById('rv').scrollBy({left:-290,behavior:'smooth'})">&lsaquo;</button><button class="arrow" id="rvn" aria-label="Next" onclick="document.getElementById('rv').scrollBy({left:290,behavior:'smooth'})">&rsaquo;</button></div>
 <div class="leave"><h3>Review us on Google</h3><div class="s">★★★★★</div><a class="btn" href="${esc(review)}" target="_blank" rel="noopener">LEAVE US A REVIEW</a></div>
 </div></section>` : ""}
 
@@ -351,7 +353,7 @@ ${phone ? `<a class="callpill" id="callpill" href="tel:${esc(tel)}">${phoneIcon}
 <label>Your Name *</label><input placeholder="John Smith"><label>Phone Number *</label><input placeholder="(404) 555-0000"><label>Message</label><textarea placeholder="What can I help you with?"></textarea>
 <button class="btn" type="submit">${svg('<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>', 16)} Send Message</button><div class="cwn"></div></form></div></div>
 <button class="chat" aria-label="Chat" onclick="document.getElementById('cw').classList.toggle('on')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
-<script>(function(){var h=document.getElementById('top'),c=document.getElementById('callpill');function f(){var y=window.scrollY>80;h.classList.toggle('stuck',y);if(c)c.classList.toggle('on',window.scrollY>400)}window.addEventListener('scroll',f,{passive:true});f()})();</script>
+<script>(function(){var h=document.getElementById('top'),c=document.getElementById('callpill');function f(){var y=window.scrollY>80;h.classList.toggle('stuck',y);if(c)c.classList.toggle('on',window.scrollY>400)}window.addEventListener('scroll',f,{passive:true});f();var r=document.getElementById('rv'),a=document.getElementById('rvp'),b=document.getElementById('rvn');if(r&&a&&b){var g=function(){a.classList.toggle('off',r.scrollLeft<8);b.classList.toggle('off',r.scrollLeft+r.clientWidth>=r.scrollWidth-8)};r.addEventListener('scroll',g,{passive:true});window.addEventListener('resize',g);g()}})();</script>
 </body></html>`;
 }
 

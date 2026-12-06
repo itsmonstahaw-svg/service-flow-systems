@@ -136,7 +136,7 @@ function render(p, photos, opts) {
   const where = [city, state].filter(Boolean).join(", ");
   const phone = p.nationalPhoneNumber || "";
   const tel = phone.replace(/[^\d+]/g, "");
-  const ph = phone ? `&#9742; ${esc(phone)}` : "";
+  
   const rating = p.rating ? p.rating.toFixed(1) : "";
   const count = p.userRatingCount || 0;
   const img = (i) => (photos.length ? photos[i % photos.length].url : "");
@@ -168,6 +168,7 @@ function render(p, photos, opts) {
   ];
   const svg = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const phoneIcon = svg(steps[0][2], 18);
+  const ph = phone ? `<span class="pi">${phoneIcon}</span>${esc(phone)}` : "";
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)} | ${esc(trade.trade)}${where ? " in " + esc(where) : ""}</title>
@@ -192,7 +193,7 @@ header.stuck .nav{padding:12px 22px}
 .hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:110px;padding-bottom:70px}
 .eyebrow{color:var(--c);font-weight:800;letter-spacing:.2em;font-size:13px;text-transform:uppercase}
 h1{font-family:'Archivo Black',sans-serif;font-size:clamp(36px,5vw,58px);line-height:1.02;margin:14px 0 18px;text-transform:uppercase}h1 span{color:var(--c)}
-.lead{font-size:19px;line-height:1.6;color:#e2e8f0;max-width:560px}.phone{font-size:26px;font-weight:800;color:#fff;text-decoration:none;display:inline-block;margin:22px 0}
+.lead{font-size:19px;line-height:1.6;color:#e2e8f0;max-width:560px}.phone{font-size:26px;font-weight:800;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:10px;margin:22px 0}.pi{color:var(--c);display:inline-flex}.phone .pi svg{width:24px;height:24px}
 .badge{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 16px;font-weight:600;background:rgba(255,255,255,.06)}
 .badge b{color:#fbbf24}
 .quote{background:#0b1220;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:30px}

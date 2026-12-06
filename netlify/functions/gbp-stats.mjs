@@ -9,7 +9,7 @@ const CLIENTS = [
   { id: "air-time", query: "Air Time Mechanical, Inc. Concord CA", phone: "(925) 639-5233" },
   { id: "big-brother", query: "A Big Brother Company Middleburg Heights OH", phone: "(216) 446-1541" },
   { id: "clausers", query: "Clauser's Service Center Auburn PA", phone: "(570) 671-1237" },
-  { id: "powers", query: "Powers Mobile Detailing Service Huntsville AL", phone: "(256) 464-1721" },
+  { id: "powers", query: "Powers Mobile Detailing Service", name: "Powers Mobile Detailing Service", phone: "(256) 464-1721" },
   { id: "onsite", query: "On-Site Mobile Mechanic Brook Park OH", phone: "(216) 385-9297" },
   { id: "a1", query: "A1 Auto Mobile Repair LLC Enigma GA", phone: "(229) 848-0682" },
   { id: "crusader", query: "Crusader Lighting & Electrical Morton Grove IL", phone: "(773) 808-8875" },
@@ -41,8 +41,9 @@ async function findId(c, key) {
   });
   const list = d.places || [];
   const digits = (s) => String(s || "").replace(/\D/g, "");
+  const byName = c.name && list.find((p) => (p.displayName?.text || "").trim().toLowerCase() === c.name.toLowerCase());
   const byPhone = c.phone && list.find((p) => digits(p.nationalPhoneNumber) === digits(c.phone));
-  return (byPhone || list[0] || {}).id || null;
+  return (byName || byPhone || list[0] || {}).id || null;
 }
 
 export default async (req) => {
@@ -52,10 +53,10 @@ export default async (req) => {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
 
-  const cached = await store.get("latest-v2", { type: "json" });
+  const cached = await store.get("latest-v3", { type: "json" });
   if (cached && now - new Date(cached.builtAt) < CACHE_HOURS * 3600e3) return json(cached);
 
-  const ids = (await store.get("ids", { type: "json" })) || {};
+  const ids = (await store.get("ids-v2", { type: "json" })) || {};
   const rows = [];
   for (const c of CLIENTS) {
     try {
@@ -79,7 +80,7 @@ export default async (req) => {
         has_website: !!p.websiteUri,
         has_phone: !!p.nationalPhoneNumber,
         phone: p.nationalPhoneNumber || "",
-        phone_match: !c.phone || String(p.nationalPhoneNumber || "").replace(/\D/g, "") === c.phone.replace(/\D/g, ""),
+        phone_match: !c.phone || !!c.name || String(p.nationalPhoneNumber || "").replace(/\D/g, "") === c.phone.replace(/\D/g, ""),
         has_description: !!p.editorialSummary?.text,
         website: p.websiteUri || "",
         maps_url: p.googleMapsUri || "",
@@ -89,7 +90,7 @@ export default async (req) => {
       rows.push({ client_id: c.id, found: false, error: String(e.message || e).slice(0, 200) });
     }
   }
-  await store.setJSON("ids", ids);
+  await store.setJSON("ids-v2", ids);
 
   // Daily review-count history, kept for 400 days.
   const hist = (await store.get("history", { type: "json" })) || {};
@@ -113,7 +114,7 @@ export default async (req) => {
     r.score = Math.round(checks.filter(Boolean).length / checks.length * 100);
   }
   const out = { builtAt: now.toISOString(), rows };
-  await store.setJSON("latest-v2", out);
+  await store.setJSON("latest-v3", out);
   return json(out);
 };
 

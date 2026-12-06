@@ -52,7 +52,7 @@ export default async (req) => {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
 
-  const cached = await store.get("latest", { type: "json" });
+  const cached = await store.get("latest-v2", { type: "json" });
   if (cached && now - new Date(cached.builtAt) < CACHE_HOURS * 3600e3) return json(cached);
 
   const ids = (await store.get("ids", { type: "json" })) || {};
@@ -78,6 +78,8 @@ export default async (req) => {
         has_hours: !!(p.regularOpeningHours && (p.regularOpeningHours.weekdayDescriptions || []).length),
         has_website: !!p.websiteUri,
         has_phone: !!p.nationalPhoneNumber,
+        phone: p.nationalPhoneNumber || "",
+        phone_match: !c.phone || String(p.nationalPhoneNumber || "").replace(/\D/g, "") === c.phone.replace(/\D/g, ""),
         has_description: !!p.editorialSummary?.text,
         website: p.websiteUri || "",
         maps_url: p.googleMapsUri || "",
@@ -111,7 +113,7 @@ export default async (req) => {
     r.score = Math.round(checks.filter(Boolean).length / checks.length * 100);
   }
   const out = { builtAt: now.toISOString(), rows };
-  await store.setJSON("latest", out);
+  await store.setJSON("latest-v2", out);
   return json(out);
 };
 

@@ -62,13 +62,16 @@ function row(d) {
   const right = document.createElement('div'); right.className = 'row';
   const copy = document.createElement('button'); copy.className = 'sec'; copy.textContent = 'Copy link'; copy.onclick = async () => { try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; } catch { prompt('Copy this link', url); } };
   const open = document.createElement('button'); open.className = 'sec'; open.textContent = 'Open'; open.onclick = () => window.open(url, '_blank');
-  const del = document.createElement('button'); del.className = 'sec'; del.textContent = 'Delete'; del.onclick = async () => { if (!confirm('Delete the demo for ' + d.name + '?')) return; await api('DELETE', null, '?slug=' + encodeURIComponent(d.slug)); load(); };
+  const del = document.createElement('button'); del.className = 'sec'; del.textContent = 'Delete'; del.onclick = async () => { if (!confirm('Delete the demo for ' + d.name + '?')) return; await api('DELETE', null, '?slug=' + encodeURIComponent(d.slug)); demos = demos.filter((x) => x.slug !== d.slug); render(); load(); };
   right.append(copy, open, del); el.append(left, right); return el;
 }
+let demos = [];
+function render() { $('count').textContent = '(' + demos.length + ')'; $('list').replaceChildren(...(demos.length ? demos.map(row) : [Object.assign(document.createElement('div'), { className: 'hint', textContent: 'No demos yet.' })])); }
+function addRow(d) { demos = [d, ...demos.filter((x) => x.slug !== d.slug)]; render(); }
 async function load() {
   if (!getPass()) return askPass();
-  try { const d = await api('GET'); $('count').textContent = '(' + d.demos.length + ')'; $('list').replaceChildren(...(d.demos.length ? d.demos.map(row) : [Object.assign(document.createElement('div'), { className: 'hint', textContent: 'No demos yet.' })])); }
-  catch (e) { $('list').textContent = e.message; }
+  try { const d = await api('GET'); demos = d.demos || []; render(); }
+  catch (e) { if (!demos.length) $('list').textContent = e.message; }
 }
 async function build() {
   const input = $('input').value.trim(); if (!input) return;
@@ -77,8 +80,9 @@ async function build() {
   $('build').disabled = true; msg('Building… pulling Google details, photos and reviews.');
   try {
     const d = await api('POST', { input, color });
-    msg('Site is done in ' + d.seconds + 's: ' + d.url + ' (' + d.photos + ' photos, ' + d.reviews + ' reviews)', 'ok');
-    $('input').value = ''; load();
+    $('msg').className = 'msg ok'; const link = document.createElement('a'); link.href = d.url; link.target = '_blank'; link.rel = 'noopener'; link.textContent = d.url; link.style.color = 'inherit'; link.style.fontWeight = '700';
+    $('msg').replaceChildren(document.createTextNode('Site is done in ' + d.seconds + 's: '), link, document.createTextNode(' (' + d.photos + ' photos, ' + d.reviews + ' reviews)'));
+    addRow(d); $('input').value = ''; load();
   } catch (e) { msg(e.message, 'err'); }
   $('build').disabled = false;
 }

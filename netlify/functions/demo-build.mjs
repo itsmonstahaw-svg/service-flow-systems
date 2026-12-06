@@ -359,7 +359,7 @@ export default async (req) => {
   const key = process.env.GOOGLE_PLACES_KEY, pass = process.env.DEMO_PASSCODE;
   if (!key || !pass) return json({ error: "Not set up yet: add GOOGLE_PLACES_KEY and DEMO_PASSCODE in Netlify." }, 500);
   if (req.headers.get("x-demo-key") !== pass) return json({ error: "Wrong passcode." }, 401);
-  const store = getStore("demos");
+  const store = getStore({ name: "demos", consistency: "strong" });
   const url = new URL(req.url);
 
   if (req.method === "GET") {

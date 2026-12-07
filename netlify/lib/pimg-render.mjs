@@ -126,7 +126,7 @@ export async function render(t, origin, rawName) {
   }
   flushSvg();
   const base = sharp({ create: { width: spec.w, height: spec.h, channels: 3, background: "#111111" } });
-  return base.composite(composites).jpeg({ quality: 85, mozjpeg: true }).toBuffer();
+  return base.composite(composites).jpeg({ quality: 85, mozjpeg: true, progressive: false }).toBuffer();
 }
 
 // Look up a template: a saved (custom) one first, then the built-in default in the repo.

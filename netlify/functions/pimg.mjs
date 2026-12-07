@@ -15,6 +15,8 @@ export default async (req) => {
     return new Response(out, {
       headers: {
         "content-type": "image/jpeg",
+        "access-control-allow-origin": "*",
+        "content-disposition": `inline; filename="${slug}.jpg"`,
         "cache-control": "public, max-age=3600",
         "netlify-cdn-cache-control": "public, durable, max-age=31536000",
         "netlify-cache-tag": `pimg,pimg-${slug}`,

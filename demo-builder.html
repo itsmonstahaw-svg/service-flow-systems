@@ -40,6 +40,7 @@ button.sec{background:#21262d;border:1px solid #30363d}
 
 <div class="card" id="pi"><b>Personalised email images</b> <span class="hint">(our Nifty Images replacement)</span>
 <div class="hint">The client's face with the customer's first name on it, for review request texts. Only use the client's own photo. Blank or broken names show the fallback text.</div>
+<div class="row" style="margin-top:12px"><input id="pisearch" type="search" placeholder="Search clients by name"></div>
 <div id="pilist" style="margin-top:10px"></div>
 <div class="row" style="margin-top:12px"><button class="sec" id="pinew">+ New client image</button></div>
 
@@ -140,7 +141,14 @@ async function copyText(t, btn) { try { await navigator.clipboard.writeText(t); 
 async function piLoad() {
   if (!getPass()) return;
   try {
-    const { templates } = await piApi('GET');
+    const { templates } = await piApi('GET'); PI.all = templates; piPaint();
+  } catch (e) { $('pilist').textContent = e.message; }
+}
+function piPaint() {
+  const q = ($('pisearch').value || '').trim().toLowerCase();
+  const templates = (PI.all || []).filter((t) => !q || (t.name || '').toLowerCase().includes(q) || t.slug.includes(q));
+  if (!templates.length) { $('pilist').replaceChildren(Object.assign(document.createElement('div'), { className: 'hint', textContent: PI.all ? 'No client matches that search.' : '' })); return; }
+  {
     $('pilist').replaceChildren(...templates.map((t) => {
       const el = document.createElement('div'); el.className = 'pit';
       const img = document.createElement('img'); img.loading = 'lazy'; img.src = t.url + (t.updated ? '&v=' + encodeURIComponent(t.updated) : '');
@@ -157,8 +165,9 @@ async function piLoad() {
       if (t.source === 'custom') { const r = document.createElement('button'); r.className = 'sec'; r.textContent = 'Reset'; r.title = 'Delete the edited version'; r.onclick = async () => { if (!confirm('Delete the edited image for ' + (t.name || t.slug) + '? The default (if any) comes back.')) return; await piApi('DELETE', null, '?slug=' + encodeURIComponent(t.slug)); piLoad(); }; btns.append(r); }
       el.append(img, meta, btns); return el;
     }));
-  } catch (e) { $('pilist').textContent = e.message; }
+  }
 }
+$('pisearch').addEventListener('input', piPaint);
 function piKind() { PI.kind = 'photo'; piStage(); }
 function piStage() {
   const w = PI.imgW || 520, h = PI.imgH || 400;
@@ -241,6 +250,6 @@ async function piEdit(slug) {
     piPreview(); $('pied').scrollIntoView({ behavior: 'smooth' });
   } catch (e) { pimsg(e.message, 'err'); }
 }
-piLoad();
+piLoad().then(() => { const s = new URLSearchParams(location.search).get('pi'); if (s && getPass()) piEdit(s.replace(/[^a-z0-9-]/g, '')); });
 const _savepass = $('savepass').onclick; $('savepass').onclick = () => { _savepass(); piLoad(); };
 </script></body></html>

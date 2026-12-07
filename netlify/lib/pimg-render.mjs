@@ -1,5 +1,5 @@
 // Shared renderer for personalised email images (used by pimg.mjs and pimg-admin.mjs).
-// A template is { name, kind: "photo" | "card", params }. Presets turn params into layers,
+// A template is { name, kind: "photo", params }. The preset turns params into layers,
 // layers are drawn with sharp, and text is drawn as vector paths from bundled fonts.
 import sharp from "sharp";
 import opentype from "opentype.js";
@@ -46,38 +46,23 @@ export function cleanName(raw) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const hex = (c, d) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : d);
 
-// ---------- presets ----------
-// photo: an owner/staff photo with a name box. params.box is in fractions of the image (0..1).
-// card: a work photo with a dark fade, the logo top-left and "Thanks, {name}!" bottom-left.
+// ---------- preset ----------
+// photo: the client's own face photo with a name box. params.box is in fractions of the image (0..1).
+// (Only owner photos are used: these go out in review-request texts, never shop or website photos.)
 export async function expand(t, origin) {
   const p = t.params || {};
-  const color = hex(p.color, "#2563eb");
-  if (t.kind === "photo") {
-    const meta = await sharp(await loadBuffer(origin, p.photo)).metadata();
-    const w = 520, h = Math.min(700, Math.round((w * meta.height) / meta.width));
-    const b = p.box || { x: 0.1, y: 0.62, w: 0.8, h: 0.13 };
-    const box = { x: Math.round(b.x * w), y: Math.round(b.y * h), w: Math.round(b.w * w), h: Math.round(b.h * h) };
-    return {
-      w, h, layers: [
-        { type: "image", src: p.photo, x: 0, y: 0, w, h, fit: "cover", position: "top" },
-        { type: "rect", ...box, fill: hex(p.boxFill, "#ffffff"), opacity: p.boxOpacity ?? 0.95, stroke: "#d4d4d4", radius: 4 },
-        { type: "text", text: p.line || "{name}!", fallback: p.fallback || "Thank You!", ...box, pad: 0.04, size: Math.round(box.h * 0.66), color, weight: p.weight || 600, align: "center" },
-      ],
-    };
-  }
-  // card
-  const w = 600, h = 400;
-  const layers = [
-    { type: "image", src: p.photo, x: 0, y: 0, w, h, fit: "cover", position: "centre" },
-    { type: "rect", x: 0, y: 0, w, h, gradient: ["rgba(0,0,0,0.45)", "rgba(0,0,0,0.10)", "rgba(0,0,0,0.82)"] },
-  ];
-  if (p.logo) layers.push({ type: "image", src: p.logo, x: 28, y: 24, w: 210, h: 78, fit: "contain", position: "left" });
-  layers.push(
-    { type: "rect", x: 32, y: 262, w: 56, h: 6, fill: color, radius: 3 },
-    { type: "text", text: p.line || "Thanks, {name}!", fallback: p.fallback || "Thank You!", x: 32, y: 276, w: 536, h: 64, size: 50, color: "#ffffff", weight: 800, align: "left" },
-    { type: "text", text: p.sub || (p.biz ? `From all of us at ${p.biz}` : ""), x: 32, y: 340, w: 536, h: 34, size: 20, color: "#ffffffd9", weight: 600, align: "left" },
-  );
-  return { w, h, layers };
+  const color = hex(p.color, "#2214c9");
+  const meta = await sharp(await loadBuffer(origin, p.photo)).metadata();
+  const w = 520, h = Math.min(1000, Math.round((w * meta.height) / meta.width));
+  const b = p.box || { x: 0.1, y: 0.66, w: 0.8, h: 0.12 };
+  const box = { x: Math.round(b.x * w), y: Math.round(b.y * h), w: Math.round(b.w * w), h: Math.round(b.h * h) };
+  return {
+    w, h, layers: [
+      { type: "image", src: p.photo, x: 0, y: 0, w, h, fit: "cover", position: "top" },
+      { type: "rect", ...box, fill: hex(p.boxFill, "#eeeeee"), opacity: p.boxOpacity ?? 1, stroke: hex(p.boxStroke, "#d4d4d4"), strokeWidth: p.boxStrokeWidth || 1, radius: p.boxRadius ?? 3 },
+      { type: "text", text: p.line || "{name}!", fallback: p.fallback || "Thank You", ...box, pad: 0.05, size: Math.round(box.h * 0.62), color, weight: p.weight || 600, align: "center" },
+    ],
+  };
 }
 
 // ---------- drawing ----------
@@ -129,7 +114,7 @@ export async function render(t, origin, rawName) {
         defs += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>`;
         fill = `url(#${id})`;
       } else fill = esc(L.fill);
-      svg += `<rect x="${L.x}" y="${L.y}" width="${L.w}" height="${L.h}" rx="${L.radius || 0}" fill="${fill}" fill-opacity="${L.opacity ?? 1}"${L.stroke ? ` stroke="${esc(L.stroke)}"` : ""}/>`;
+      svg += `<rect x="${L.x}" y="${L.y}" width="${L.w}" height="${L.h}" rx="${L.radius || 0}" fill="${fill}" fill-opacity="${L.opacity ?? 1}"${L.stroke ? ` stroke="${esc(L.stroke)}" stroke-width="${L.strokeWidth || 1}"` : ""}/>`;
     } else if (L.type === "text") {
       let value = L.text || "";
       if (value.includes("{name}")) value = name ? value.replaceAll("{name}", name) : (L.fallback ?? value.replaceAll("{name}", ""));

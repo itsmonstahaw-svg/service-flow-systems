@@ -1,17 +1,17 @@
 {
+ "slug": "air-time",
  "name": "Air Time Mechanical",
  "kind": "photo",
  "params": {
   "photo": "/images/pimg/air-time-photo.jpg",
-  "color": "#4170D8",
+  "color": "#2214c9",
+  "line": "{name}!",
+  "fallback": "Thank You",
   "box": {
-   "x": 0.1,
-   "y": 0.85,
-   "w": 0.8,
-   "h": 0.11
-  },
-  "line": "Thanks, {name}!",
-  "fallback": "Thank You!"
- },
- "slug": "air-time"
+   "x": 0.129,
+   "y": 0.687,
+   "w": 0.819,
+   "h": 0.115
+  }
+ }
 }

@@ -1,19 +1,17 @@
 {
+ "slug": "powers",
  "name": "Powers Mobile Detailing",
  "kind": "photo",
  "params": {
   "photo": "/images/pimg/powers-photo.jpg",
   "color": "#2214c9",
-  "boxFill": "#eeeeee",
-  "boxOpacity": 1,
+  "line": "{name}!",
+  "fallback": "Thank You",
   "box": {
    "x": 0.1044,
    "y": 0.6575,
    "w": 0.7524,
    "h": 0.1324
-  },
-  "line": "{name}!",
-  "fallback": "Thank You!"
- },
- "slug": "powers"
+  }
+ }
 }

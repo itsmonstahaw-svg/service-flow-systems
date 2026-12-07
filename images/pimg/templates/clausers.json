@@ -1,13 +1,21 @@
 {
+ "slug": "clausers",
  "name": "Clauser's Service Center",
- "kind": "card",
+ "kind": "photo",
  "params": {
   "photo": "/images/pimg/clausers-photo.jpg",
-  "logo": "/images/pimg/clausers-logo.png",
-  "color": "#2F80ED",
-  "biz": "Clauser's Service Center",
-  "line": "Thanks, {name}!",
-  "fallback": "Thank You!"
- },
- "slug": "clausers"
+  "color": "#2f6fd0",
+  "line": "{name}!",
+  "fallback": "Thank You",
+  "box": {
+   "x": 0.205,
+   "y": 0.48,
+   "w": 0.595,
+   "h": 0.103
+  },
+  "boxFill": "#ffffff",
+  "boxStroke": "#3b7dd8",
+  "boxStrokeWidth": 2,
+  "boxRadius": 4
+ }
 }

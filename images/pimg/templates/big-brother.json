@@ -1,13 +1,17 @@
 {
+ "slug": "big-brother",
  "name": "A Big Brother Company",
- "kind": "card",
+ "kind": "photo",
  "params": {
   "photo": "/images/pimg/big-brother-photo.jpg",
-  "logo": "/images/pimg/big-brother-logo.png",
-  "color": "#D21F1F",
-  "biz": "A Big Brother Company",
-  "line": "Thanks, {name}!",
-  "fallback": "Thank You!"
- },
- "slug": "big-brother"
+  "color": "#2214c9",
+  "line": "{name}!",
+  "fallback": "Thank You",
+  "box": {
+   "x": 0.052,
+   "y": 0.63,
+   "w": 0.724,
+   "h": 0.135
+  }
+ }
 }

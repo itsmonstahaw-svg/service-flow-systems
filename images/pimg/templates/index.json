@@ -17,26 +17,11 @@
  {
   "slug": "big-brother",
   "name": "A Big Brother Company",
-  "kind": "card"
+  "kind": "photo"
  },
  {
   "slug": "clausers",
   "name": "Clauser's Service Center",
-  "kind": "card"
- },
- {
-  "slug": "onsite",
-  "name": "On-Site Mobile Mechanic",
-  "kind": "card"
- },
- {
-  "slug": "crusader",
-  "name": "Crusader Lighting & Electrical",
-  "kind": "card"
- },
- {
-  "slug": "exotic-bunch",
-  "name": "The Exotic Bunch",
-  "kind": "card"
+  "kind": "photo"
  }
 ]

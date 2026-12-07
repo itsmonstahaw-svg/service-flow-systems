@@ -1,17 +1,17 @@
 {
+ "slug": "a1",
  "name": "A1 Auto Mobile Repair",
  "kind": "photo",
  "params": {
   "photo": "/images/pimg/a1-photo.jpg",
-  "color": "#D62828",
+  "color": "#2214c9",
+  "line": "{name}!",
+  "fallback": "Thank You",
   "box": {
-   "x": 0.1,
-   "y": 0.865,
-   "w": 0.8,
-   "h": 0.105
-  },
-  "line": "Thanks, {name}!",
-  "fallback": "Thank You!"
- },
- "slug": "a1"
+   "x": 0.148,
+   "y": 0.565,
+   "w": 0.762,
+   "h": 0.127
+  }
+ }
 }

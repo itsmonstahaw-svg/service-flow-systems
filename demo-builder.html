@@ -39,23 +39,17 @@ button.sec{background:#21262d;border:1px solid #30363d}
 <div class="card"><b>Your demo sites <span id="count"></span></b><div id="list" style="margin-top:8px"></div></div>
 
 <div class="card" id="pi"><b>Personalised email images</b> <span class="hint">(our Nifty Images replacement)</span>
-<div class="hint">Each client gets an image with the customer's first name on it. Paste the tag into the GHL email. Blank or broken names show the fallback text.</div>
+<div class="hint">The client's face with the customer's first name on it, for review request texts. Only use the client's own photo. Blank or broken names show the fallback text.</div>
 <div id="pilist" style="margin-top:10px"></div>
 <div class="row" style="margin-top:12px"><button class="sec" id="pinew">+ New client image</button></div>
 
 <div id="pied" hidden style="margin-top:18px;border-top:1px solid #30363d;padding-top:18px">
 <div class="row"><input id="pislug" placeholder="Client slug, e.g. powers (used in the link)"><input id="piname" placeholder="Business name, e.g. Powers Mobile Detailing"></div>
-<div class="colors" id="pikind">
-<label><input type="radio" name="pk" value="photo" checked><span>Owner photo + name box</span></label>
-<label><input type="radio" name="pk" value="card"><span>Work photo + logo card</span></label>
-</div>
 <div class="row" style="margin-top:12px;align-items:center">
-<label class="up">Photo <input type="file" id="piphoto" accept="image/*"></label>
-<label class="up" id="pilogowrap">Logo (PNG) <input type="file" id="pilogo" accept="image/*"></label>
-<label class="up">Brand colour <input type="color" id="picolor" value="#2563eb"></label>
+<label class="up">Client face photo <input type="file" id="piphoto" accept="image/*"></label>
+<label class="up">Brand colour <input type="color" id="picolor" value="#2214c9"></label>
 </div>
-<div class="row" style="margin-top:12px"><input id="piline" placeholder="Main text, use {name} for the first name"><input id="pifb" placeholder="Fallback when no name, e.g. Thank You!"></div>
-<div class="row" style="margin-top:10px" id="pisubrow"><input id="pisub" placeholder="Small line under it (card only), e.g. From all of us at Powers"></div>
+<div class="row" style="margin-top:12px"><input id="piline" placeholder="Main text, default {name}!"><input id="pifb" placeholder="Fallback when no name, default Thank You"></div>
 <div class="pigrid">
 <div><div class="hint" id="pistagehint">Drag the box to where the name goes. Drag the corner to resize.</div>
 <div id="pistage"><img id="pistageimg" alt=""><div id="pibox"><span>{name}</span><i></i></div></div></div>
@@ -132,7 +126,7 @@ if (q.get('u')) { $('input').value = q.get('u'); history.replaceState(null, '', 
 load().then(() => { if ($('input').value && getPass()) build(); });
 
 // ---------- personalised email images ----------
-const PI = { kind: 'photo', params: {}, images: {}, box: { x: 0.1, y: 0.66, w: 0.8, h: 0.13 }, imgW: 0, imgH: 0 };
+const PI = { kind: 'photo', params: {}, images: {}, box: { x: 0.1, y: 0.66, w: 0.8, h: 0.12 }, imgW: 0, imgH: 0 };
 const pimsg = (t, cls) => { $('pimsg').className = 'msg ' + (cls || ''); $('pimsg').textContent = t; };
 async function piApi(method, body, qs, raw) {
   const r = await fetch('/api/pimg-admin' + (qs || ''), { method, headers: { 'content-type': 'application/json', 'x-demo-key': getPass() }, body: body ? JSON.stringify(body) : undefined });
@@ -152,7 +146,7 @@ async function piLoad() {
       const img = document.createElement('img'); img.loading = 'lazy'; img.src = t.url + (t.updated ? '&v=' + encodeURIComponent(t.updated) : '');
       const meta = document.createElement('div'); meta.className = 'meta';
       const b = document.createElement('b'); b.textContent = t.name || t.slug;
-      const tg = document.createElement('span'); tg.className = 'tagd'; tg.textContent = (t.kind === 'card' ? 'Card' : 'Photo') + (t.source === 'custom' ? ' · edited' : ' · default'); b.appendChild(tg);
+      const tg = document.createElement('span'); tg.className = 'tagd'; tg.textContent = t.source === 'custom' ? 'edited' : 'default'; b.appendChild(tg);
       const code = document.createElement('code'); code.textContent = t.tag;
       meta.append(b, code);
       const btns = document.createElement('div'); btns.className = 'row';
@@ -165,18 +159,12 @@ async function piLoad() {
     }));
   } catch (e) { $('pilist').textContent = e.message; }
 }
-function piKind(k) {
-  PI.kind = k; document.querySelector('input[name=pk][value=' + k + ']').checked = true;
-  $('pilogowrap').hidden = k !== 'card'; $('pisubrow').hidden = k !== 'card';
-  $('pibox').hidden = k !== 'photo'; $('pistagehint').textContent = k === 'photo' ? 'Drag the box to where the name goes. Drag the corner to resize.' : 'Card layout is automatic: logo top left, text bottom left.';
-  piStage();
-}
+function piKind() { PI.kind = 'photo'; piStage(); }
 function piStage() {
   const w = PI.imgW || 520, h = PI.imgH || 400;
-  const frameH = PI.kind === 'photo' ? Math.min(700, Math.round((520 * h) / w)) : 400;
-  const frameW = PI.kind === 'photo' ? 520 : 600;
+  const frameH = Math.min(1000, Math.round((520 * h) / w)), frameW = 520;
   $('pistage').style.aspectRatio = frameW + ' / ' + frameH;
-  $('pistageimg').style.objectPosition = PI.kind === 'photo' ? 'top' : 'center';
+  $('pistageimg').style.objectPosition = 'top';
   const b = PI.box, bx = $('pibox');
   Object.assign(bx.style, { left: b.x * 100 + '%', top: b.y * 100 + '%', width: b.w * 100 + '%', height: b.h * 100 + '%' });
   bx.querySelector('span').textContent = ($('piline').value || '{name}!').replace('{name}', $('pitest').value || 'Name');
@@ -192,8 +180,6 @@ function shrink(file, max, type) {
   });
 }
 $('piphoto').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; PI.images.photo = await shrink(f, 1400, 'image/jpeg'); setStageSrc(PI.images.photo); piPreview(); };
-$('pilogo').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; PI.images.logo = await shrink(f, 800, 'image/png'); piPreview(); };
-document.querySelectorAll('input[name=pk]').forEach((r) => (r.onchange = () => { piKind(r.value); piPreview(); }));
 ['piline', 'pitest'].forEach((id) => $(id).addEventListener('input', piStage));
 // drag + resize the name box
 (function () {
@@ -212,8 +198,8 @@ document.querySelectorAll('input[name=pk]').forEach((r) => (r.onchange = () => {
 function piBody(preview) {
   const r4 = (v) => Math.round(v * 10000) / 10000;
   const params = { ...PI.params, color: $('picolor').value, line: $('piline').value.trim(), fallback: $('pifb').value.trim(), biz: $('piname').value.trim() };
-  if (PI.kind === 'photo') params.box = { x: r4(PI.box.x), y: r4(PI.box.y), w: r4(PI.box.w), h: r4(PI.box.h) }; else params.sub = $('pisub').value.trim();
-  if (!params.line) delete params.line; if (!params.fallback) delete params.fallback; if (!params.sub) delete params.sub;
+  params.box = { x: r4(PI.box.x), y: r4(PI.box.y), w: r4(PI.box.w), h: r4(PI.box.h) };
+  if (!params.line) delete params.line; if (!params.fallback) delete params.fallback;
   return { slug: $('pislug').value, name: $('piname').value.trim(), kind: PI.kind, params, images: PI.images, preview, testName: $('pitest').value };
 }
 let prevTimer;
@@ -235,20 +221,20 @@ $('pisave').onclick = async () => {
   $('pisave').disabled = false;
 };
 function piReset() {
-  Object.assign(PI, { params: {}, images: {}, box: { x: 0.1, y: 0.66, w: 0.8, h: 0.13 }, imgW: 0, imgH: 0 });
-  ['pislug', 'piname', 'piline', 'pifb', 'pisub', 'piphoto', 'pilogo'].forEach((id) => ($(id).value = ''));
-  $('picolor').value = '#2563eb'; $('pistageimg').removeAttribute('src'); $('piprev').removeAttribute('src'); pimsg('');
+  Object.assign(PI, { params: {}, images: {}, box: { x: 0.1, y: 0.66, w: 0.8, h: 0.12 }, imgW: 0, imgH: 0 });
+  ['pislug', 'piname', 'piline', 'pifb', 'piphoto'].forEach((id) => ($(id).value = ''));
+  $('picolor').value = '#2214c9'; $('pistageimg').removeAttribute('src'); $('piprev').removeAttribute('src'); pimsg('');
 }
-$('pinew').onclick = () => { piReset(); $('pied').hidden = false; $('pislug').disabled = false; piKind('photo'); $('pislug').focus(); };
+$('pinew').onclick = () => { piReset(); $('pied').hidden = false; $('pislug').disabled = false; piKind(); $('pislug').focus(); };
 $('picancel').onclick = () => { $('pied').hidden = true; };
 async function piEdit(slug) {
   piReset(); $('pied').hidden = false;
   try {
     const t = await piApi('GET', null, '?slug=' + encodeURIComponent(slug));
     PI.params = t.params || {}; $('pislug').value = slug; $('piname').value = t.name || '';
-    $('picolor').value = PI.params.color || '#2563eb'; $('piline').value = PI.params.line || ''; $('pifb').value = PI.params.fallback || ''; $('pisub').value = PI.params.sub || '';
+    $('picolor').value = PI.params.color || '#2214c9'; $('piline').value = PI.params.line || ''; $('pifb').value = PI.params.fallback || '';
     if (PI.params.box) PI.box = { ...PI.params.box };
-    piKind(t.kind === 'card' ? 'card' : 'photo');
+    piKind();
     const p = PI.params.photo || '';
     if (p.startsWith('blob:')) { const r = await piApi('GET', null, '?asset=' + encodeURIComponent(p.slice(5)), true); setStageSrc(URL.createObjectURL(await r.blob())); }
     else if (p) setStageSrc(p);

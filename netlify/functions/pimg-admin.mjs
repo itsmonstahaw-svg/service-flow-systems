@@ -62,18 +62,18 @@ export default async (req) => {
     try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
     const slug = cleanSlug(body.slug);
     if (!slug) return json({ error: "Give the template a client slug, e.g. powers" }, 400);
-    const kind = body.kind === "card" ? "card" : "photo";
+    const kind = "photo";
     const params = { ...(body.params || {}) };
     const images = body.images || {};
     try {
       if (body.preview) {
         // preview uses uploaded images inline, without storing anything
-        for (const k of ["photo", "logo"]) if (images[k]) params[k] = images[k];
+        if (images.photo) params.photo = images.photo;
         if (!params.photo) return json({ error: "Upload a photo first" }, 400);
         const out = await render({ kind, params }, origin, body.testName ?? "Christopher");
         return new Response(out, { headers: { "content-type": "image/jpeg", "cache-control": "no-store" } });
       }
-      for (const k of ["photo", "logo"]) if (images[k]) params[k] = await saveImage(slug, k, images[k]);
+      if (images.photo) params.photo = await saveImage(slug, "photo", images.photo);
       if (!params.photo) return json({ error: "Upload a photo first" }, 400);
       const t = { slug, name: String(body.name || slug).slice(0, 80), kind, params, updated: new Date().toISOString() };
       await render(t, origin, "Test"); // make sure it renders before saving

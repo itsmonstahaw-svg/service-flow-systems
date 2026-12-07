@@ -136,7 +136,7 @@ async function piApi(method, body, qs, raw) {
   if (!r.ok) throw new Error(d.error || 'Failed');
   return d;
 }
-async function copyText(t, btn) { try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy tag'), 1500); } catch { prompt('Copy this', t); } }
+async function copyText(t, btn) { try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy link'), 1500); } catch { prompt('Copy this', t); } }
 async function piLoad() {
   if (!getPass()) return;
   try {
@@ -150,7 +150,7 @@ async function piLoad() {
       const code = document.createElement('code'); code.textContent = t.tag;
       meta.append(b, code);
       const btns = document.createElement('div'); btns.className = 'row';
-      const c = document.createElement('button'); c.className = 'sec'; c.textContent = 'Copy tag'; c.onclick = () => copyText(t.tag, c);
+      const c = document.createElement('button'); c.className = 'sec'; c.textContent = 'Copy link'; c.onclick = () => copyText(t.tag, c);
       const e = document.createElement('button'); e.className = 'sec'; e.textContent = 'Edit'; e.onclick = () => piEdit(t.slug);
       const o = document.createElement('button'); o.className = 'sec'; o.textContent = 'Open'; o.onclick = () => window.open(t.url, '_blank');
       btns.append(c, e, o);
@@ -214,7 +214,7 @@ $('pisave').onclick = async () => {
   try {
     const d = await piApi('POST', piBody(false));
     PI.params = (await piApi('GET', null, '?slug=' + encodeURIComponent(d.slug))).params; PI.images = {};
-    $('pimsg').className = 'msg ok'; const btn = document.createElement('button'); btn.className = 'sec'; btn.textContent = 'Copy tag'; btn.style.marginLeft = '10px'; btn.onclick = () => copyText(d.tag, btn);
+    $('pimsg').className = 'msg ok'; const btn = document.createElement('button'); btn.className = 'sec'; btn.textContent = 'Copy link'; btn.style.marginLeft = '10px'; btn.onclick = () => copyText(d.tag, btn);
     $('pimsg').replaceChildren(document.createTextNode('Saved. Live at /api/pimg/' + d.slug), btn);
     piLoad();
   } catch (e) { pimsg(e.message, 'err'); }

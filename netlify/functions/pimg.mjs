@@ -6,7 +6,7 @@ import { render, getTemplate } from "../lib/pimg-render.mjs";
 
 export default async (req) => {
   const url = new URL(req.url);
-  const slug = (url.pathname.split("/").filter(Boolean).pop() || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+  const slug = (url.pathname.split("/").filter(Boolean).pop() || "").toLowerCase().replace(/\.(jpe?g|png)$/, "").replace(/[^a-z0-9-]/g, "");
   let t;
   try { t = await getTemplate(slug, url.origin); } catch { t = null; }
   if (!t) return new Response("unknown template", { status: 404 });

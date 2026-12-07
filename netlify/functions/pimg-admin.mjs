@@ -10,7 +10,7 @@ import { store, render, getTemplate } from "../lib/pimg-render.mjs";
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const cleanSlug = (s) => String(s || "").toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
-const tagFor = (origin, slug) => `<img src="${origin}/api/pimg/${slug}?name={{contact.first_name}}" alt="Thank you" style="max-width:100%;height:auto" />`;
+const tagFor = (origin, slug) => `${origin}/api/pimg/${slug}.jpg?name={{contact.first_name}}`;
 
 async function defaults(origin) {
   try { const r = await fetch(new URL("/images/pimg/templates/index.json", origin)); return r.ok ? await r.json() : []; } catch { return []; }
@@ -53,7 +53,7 @@ export default async (req) => {
       if (t) out.set(t.slug, { slug: t.slug, name: t.name, kind: t.kind, updated: t.updated, source: "custom" });
     }
     const templates = [...out.values()].sort((a, b) => (a.name || a.slug).localeCompare(b.name || b.slug))
-      .map((t) => ({ ...t, url: `${origin}/api/pimg/${t.slug}?name=Christopher`, tag: tagFor(origin, t.slug) }));
+      .map((t) => ({ ...t, url: `${origin}/api/pimg/${t.slug}.jpg?name=Christopher`, tag: tagFor(origin, t.slug) }));
     return json({ templates });
   }
 
@@ -79,7 +79,7 @@ export default async (req) => {
       await render(t, origin, "Test"); // make sure it renders before saving
       await s.setJSON("t/" + slug, t);
       try { await purgeCache({ tags: ["pimg-" + slug] }); } catch (e) { console.error("purge", e); }
-      return json({ ok: true, slug, url: `${origin}/api/pimg/${slug}?name=Christopher`, tag: tagFor(origin, slug) });
+      return json({ ok: true, slug, url: `${origin}/api/pimg/${slug}.jpg?name=Christopher`, tag: tagFor(origin, slug) });
     } catch (e) {
       return json({ error: e.message || "Failed" }, 500);
     }

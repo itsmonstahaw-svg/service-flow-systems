@@ -1,0 +1,13 @@
+{
+ "name": "A Big Brother Company",
+ "kind": "card",
+ "params": {
+  "photo": "/images/pimg/big-brother-photo.jpg",
+  "logo": "/images/pimg/big-brother-logo.png",
+  "color": "#D21F1F",
+  "biz": "A Big Brother Company",
+  "line": "Thanks, {name}!",
+  "fallback": "Thank You!"
+ },
+ "slug": "big-brother"
+}

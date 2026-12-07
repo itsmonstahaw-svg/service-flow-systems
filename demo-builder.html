@@ -37,7 +37,46 @@ button.sec{background:#21262d;border:1px solid #30363d}
 </div><div class="msg" id="msg"></div></div>
 
 <div class="card"><b>Your demo sites <span id="count"></span></b><div id="list" style="margin-top:8px"></div></div>
+
+<div class="card" id="pi"><b>Personalised email images</b> <span class="hint">(our Nifty Images replacement)</span>
+<div class="hint">Each client gets an image with the customer's first name on it. Paste the tag into the GHL email. Blank or broken names show the fallback text.</div>
+<div id="pilist" style="margin-top:10px"></div>
+<div class="row" style="margin-top:12px"><button class="sec" id="pinew">+ New client image</button></div>
+
+<div id="pied" hidden style="margin-top:18px;border-top:1px solid #30363d;padding-top:18px">
+<div class="row"><input id="pislug" placeholder="Client slug, e.g. powers (used in the link)"><input id="piname" placeholder="Business name, e.g. Powers Mobile Detailing"></div>
+<div class="colors" id="pikind">
+<label><input type="radio" name="pk" value="photo" checked><span>Owner photo + name box</span></label>
+<label><input type="radio" name="pk" value="card"><span>Work photo + logo card</span></label>
 </div>
+<div class="row" style="margin-top:12px;align-items:center">
+<label class="up">Photo <input type="file" id="piphoto" accept="image/*"></label>
+<label class="up" id="pilogowrap">Logo (PNG) <input type="file" id="pilogo" accept="image/*"></label>
+<label class="up">Brand colour <input type="color" id="picolor" value="#2563eb"></label>
+</div>
+<div class="row" style="margin-top:12px"><input id="piline" placeholder="Main text, use {name} for the first name"><input id="pifb" placeholder="Fallback when no name, e.g. Thank You!"></div>
+<div class="row" style="margin-top:10px" id="pisubrow"><input id="pisub" placeholder="Small line under it (card only), e.g. From all of us at Powers"></div>
+<div class="pigrid">
+<div><div class="hint" id="pistagehint">Drag the box to where the name goes. Drag the corner to resize.</div>
+<div id="pistage"><img id="pistageimg" alt=""><div id="pibox"><span>{name}</span><i></i></div></div></div>
+<div><div class="hint">Preview</div><img id="piprev" alt="" style="width:100%;border-radius:8px;border:1px solid #30363d;min-height:120px;background:#0d1117"></div>
+</div>
+<div class="row" style="margin-top:12px;align-items:center"><input id="pitest" value="Christopher" style="flex:0 1 200px;min-width:140px" placeholder="Test name"><button class="sec" id="piprevbtn">Preview</button><button id="pisave">Save</button><button class="sec" id="picancel">Close</button></div>
+<div class="msg" id="pimsg"></div>
+</div></div>
+</div>
+<style>
+.up{display:flex;align-items:center;gap:8px;border:1px solid #30363d;border-radius:8px;padding:8px 12px;font-size:14px;color:#8b949e}
+.up input[type=file]{min-width:0;padding:0;border:0;background:none;font-size:13px}.up input[type=color]{min-width:0;flex:0;width:42px;height:30px;padding:0;border:0;background:none}
+.pigrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}@media(max-width:720px){.pigrid{grid-template-columns:1fr}}
+#pistage{position:relative;width:100%;overflow:hidden;border-radius:8px;border:1px solid #30363d;background:#0d1117;touch-action:none}
+#pistageimg{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+#pibox{position:absolute;border:2px dashed #58a6ff;background:rgba(255,255,255,.75);color:#1f2937;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:move;box-sizing:border-box}
+#pibox i{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#58a6ff;border-radius:3px;cursor:nwse-resize}
+.pit{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #30363d;flex-wrap:wrap}.pit:first-child{border-top:0}
+.pit img{width:120px;border-radius:6px;border:1px solid #30363d}.pit .meta{flex:1;min-width:200px}.pit code{display:block;font-size:12px;color:#58a6ff;word-break:break-all;margin-top:4px}
+.tagd{background:#21262d;color:#8b949e;border-radius:999px;padding:2px 8px;font-size:12px;margin-left:6px}
+</style>
 <script>
 const $ = (id) => document.getElementById(id);
 const getPass = () => localStorage.getItem('sfsDemoPass') || '';
@@ -91,4 +130,131 @@ const q = new URLSearchParams(location.search);
 if (q.get('c')) { const r = document.querySelector('input[name=c][value="' + q.get('c').replace(/[^a-z]/g, '') + '"]'); if (r) r.checked = true; }
 if (q.get('u')) { $('input').value = q.get('u'); history.replaceState(null, '', location.pathname); }
 load().then(() => { if ($('input').value && getPass()) build(); });
+
+// ---------- personalised email images ----------
+const PI = { kind: 'photo', params: {}, images: {}, box: { x: 0.1, y: 0.66, w: 0.8, h: 0.13 }, imgW: 0, imgH: 0 };
+const pimsg = (t, cls) => { $('pimsg').className = 'msg ' + (cls || ''); $('pimsg').textContent = t; };
+async function piApi(method, body, qs, raw) {
+  const r = await fetch('/api/pimg-admin' + (qs || ''), { method, headers: { 'content-type': 'application/json', 'x-demo-key': getPass() }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { askPass(); throw new Error('Wrong passcode'); }
+  if (raw && r.ok) return r;
+  const d = await r.json().catch(() => ({ error: 'Server error' }));
+  if (!r.ok) throw new Error(d.error || 'Failed');
+  return d;
+}
+async function copyText(t, btn) { try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy tag'), 1500); } catch { prompt('Copy this', t); } }
+async function piLoad() {
+  if (!getPass()) return;
+  try {
+    const { templates } = await piApi('GET');
+    $('pilist').replaceChildren(...templates.map((t) => {
+      const el = document.createElement('div'); el.className = 'pit';
+      const img = document.createElement('img'); img.loading = 'lazy'; img.src = t.url + (t.updated ? '&v=' + encodeURIComponent(t.updated) : '');
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const b = document.createElement('b'); b.textContent = t.name || t.slug;
+      const tg = document.createElement('span'); tg.className = 'tagd'; tg.textContent = (t.kind === 'card' ? 'Card' : 'Photo') + (t.source === 'custom' ? ' · edited' : ' · default'); b.appendChild(tg);
+      const code = document.createElement('code'); code.textContent = t.tag;
+      meta.append(b, code);
+      const btns = document.createElement('div'); btns.className = 'row';
+      const c = document.createElement('button'); c.className = 'sec'; c.textContent = 'Copy tag'; c.onclick = () => copyText(t.tag, c);
+      const e = document.createElement('button'); e.className = 'sec'; e.textContent = 'Edit'; e.onclick = () => piEdit(t.slug);
+      const o = document.createElement('button'); o.className = 'sec'; o.textContent = 'Open'; o.onclick = () => window.open(t.url, '_blank');
+      btns.append(c, e, o);
+      if (t.source === 'custom') { const r = document.createElement('button'); r.className = 'sec'; r.textContent = 'Reset'; r.title = 'Delete the edited version'; r.onclick = async () => { if (!confirm('Delete the edited image for ' + (t.name || t.slug) + '? The default (if any) comes back.')) return; await piApi('DELETE', null, '?slug=' + encodeURIComponent(t.slug)); piLoad(); }; btns.append(r); }
+      el.append(img, meta, btns); return el;
+    }));
+  } catch (e) { $('pilist').textContent = e.message; }
+}
+function piKind(k) {
+  PI.kind = k; document.querySelector('input[name=pk][value=' + k + ']').checked = true;
+  $('pilogowrap').hidden = k !== 'card'; $('pisubrow').hidden = k !== 'card';
+  $('pibox').hidden = k !== 'photo'; $('pistagehint').textContent = k === 'photo' ? 'Drag the box to where the name goes. Drag the corner to resize.' : 'Card layout is automatic: logo top left, text bottom left.';
+  piStage();
+}
+function piStage() {
+  const w = PI.imgW || 520, h = PI.imgH || 400;
+  const frameH = PI.kind === 'photo' ? Math.min(700, Math.round((520 * h) / w)) : 400;
+  const frameW = PI.kind === 'photo' ? 520 : 600;
+  $('pistage').style.aspectRatio = frameW + ' / ' + frameH;
+  $('pistageimg').style.objectPosition = PI.kind === 'photo' ? 'top' : 'center';
+  const b = PI.box, bx = $('pibox');
+  Object.assign(bx.style, { left: b.x * 100 + '%', top: b.y * 100 + '%', width: b.w * 100 + '%', height: b.h * 100 + '%' });
+  bx.querySelector('span').textContent = ($('piline').value || '{name}!').replace('{name}', $('pitest').value || 'Name');
+}
+function setStageSrc(src) { const im = $('pistageimg'); im.onload = () => { PI.imgW = im.naturalWidth; PI.imgH = im.naturalHeight; piStage(); }; im.src = src; }
+function shrink(file, max, type) {
+  return new Promise((res, rej) => {
+    const im = new Image(); im.onload = () => {
+      const s = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas');
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      res(c.toDataURL(type, 0.88)); URL.revokeObjectURL(im.src);
+    }; im.onerror = () => rej(new Error('Could not read that image')); im.src = URL.createObjectURL(file);
+  });
+}
+$('piphoto').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; PI.images.photo = await shrink(f, 1400, 'image/jpeg'); setStageSrc(PI.images.photo); piPreview(); };
+$('pilogo').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; PI.images.logo = await shrink(f, 800, 'image/png'); piPreview(); };
+document.querySelectorAll('input[name=pk]').forEach((r) => (r.onchange = () => { piKind(r.value); piPreview(); }));
+['piline', 'pitest'].forEach((id) => $(id).addEventListener('input', piStage));
+// drag + resize the name box
+(function () {
+  let mode = null, start = null;
+  const bx = $('pibox');
+  bx.addEventListener('pointerdown', (e) => { mode = e.target.tagName === 'I' ? 'size' : 'move'; start = { x: e.clientX, y: e.clientY, box: { ...PI.box } }; bx.setPointerCapture(e.pointerId); e.preventDefault(); });
+  bx.addEventListener('pointermove', (e) => {
+    if (!mode) return; const r = $('pistage').getBoundingClientRect();
+    const dx = (e.clientX - start.x) / r.width, dy = (e.clientY - start.y) / r.height, b = start.box, cl = (v, a, z) => Math.max(a, Math.min(z, v));
+    if (mode === 'move') PI.box = { ...b, x: cl(b.x + dx, 0, 1 - b.w), y: cl(b.y + dy, 0, 1 - b.h) };
+    else PI.box = { ...b, w: cl(b.w + dx, 0.15, 1 - b.x), h: cl(b.h + dy, 0.05, 1 - b.y) };
+    piStage();
+  });
+  bx.addEventListener('pointerup', () => { if (mode) { mode = null; piPreview(); } });
+})();
+function piBody(preview) {
+  const r4 = (v) => Math.round(v * 10000) / 10000;
+  const params = { ...PI.params, color: $('picolor').value, line: $('piline').value.trim(), fallback: $('pifb').value.trim(), biz: $('piname').value.trim() };
+  if (PI.kind === 'photo') params.box = { x: r4(PI.box.x), y: r4(PI.box.y), w: r4(PI.box.w), h: r4(PI.box.h) }; else params.sub = $('pisub').value.trim();
+  if (!params.line) delete params.line; if (!params.fallback) delete params.fallback; if (!params.sub) delete params.sub;
+  return { slug: $('pislug').value, name: $('piname').value.trim(), kind: PI.kind, params, images: PI.images, preview, testName: $('pitest').value };
+}
+let prevTimer;
+function piPreview() { clearTimeout(prevTimer); prevTimer = setTimeout(async () => {
+  if (!PI.images.photo && !PI.params.photo) return;
+  try { const body = piBody(true); if (!body.slug) body.slug = 'preview'; const r = await piApi('POST', body, '', true); const u = URL.createObjectURL(await r.blob()); $('piprev').src = u; pimsg(''); }
+  catch (e) { pimsg(e.message, 'err'); }
+}, 250); }
+$('piprevbtn').onclick = piPreview;
+$('pisave').onclick = async () => {
+  $('pisave').disabled = true; pimsg('Saving…');
+  try {
+    const d = await piApi('POST', piBody(false));
+    PI.params = (await piApi('GET', null, '?slug=' + encodeURIComponent(d.slug))).params; PI.images = {};
+    $('pimsg').className = 'msg ok'; const btn = document.createElement('button'); btn.className = 'sec'; btn.textContent = 'Copy tag'; btn.style.marginLeft = '10px'; btn.onclick = () => copyText(d.tag, btn);
+    $('pimsg').replaceChildren(document.createTextNode('Saved. Live at /api/pimg/' + d.slug), btn);
+    piLoad();
+  } catch (e) { pimsg(e.message, 'err'); }
+  $('pisave').disabled = false;
+};
+function piReset() {
+  Object.assign(PI, { params: {}, images: {}, box: { x: 0.1, y: 0.66, w: 0.8, h: 0.13 }, imgW: 0, imgH: 0 });
+  ['pislug', 'piname', 'piline', 'pifb', 'pisub', 'piphoto', 'pilogo'].forEach((id) => ($(id).value = ''));
+  $('picolor').value = '#2563eb'; $('pistageimg').removeAttribute('src'); $('piprev').removeAttribute('src'); pimsg('');
+}
+$('pinew').onclick = () => { piReset(); $('pied').hidden = false; $('pislug').disabled = false; piKind('photo'); $('pislug').focus(); };
+$('picancel').onclick = () => { $('pied').hidden = true; };
+async function piEdit(slug) {
+  piReset(); $('pied').hidden = false;
+  try {
+    const t = await piApi('GET', null, '?slug=' + encodeURIComponent(slug));
+    PI.params = t.params || {}; $('pislug').value = slug; $('piname').value = t.name || '';
+    $('picolor').value = PI.params.color || '#2563eb'; $('piline').value = PI.params.line || ''; $('pifb').value = PI.params.fallback || ''; $('pisub').value = PI.params.sub || '';
+    if (PI.params.box) PI.box = { ...PI.params.box };
+    piKind(t.kind === 'card' ? 'card' : 'photo');
+    const p = PI.params.photo || '';
+    if (p.startsWith('blob:')) { const r = await piApi('GET', null, '?asset=' + encodeURIComponent(p.slice(5)), true); setStageSrc(URL.createObjectURL(await r.blob())); }
+    else if (p) setStageSrc(p);
+    piPreview(); $('pied').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { pimsg(e.message, 'err'); }
+}
+piLoad();
+const _savepass = $('savepass').onclick; $('savepass').onclick = () => { _savepass(); piLoad(); };
 </script></body></html>

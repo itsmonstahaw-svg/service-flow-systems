@@ -1,0 +1,13 @@
+{
+ "name": "Clauser's Service Center",
+ "kind": "card",
+ "params": {
+  "photo": "/images/pimg/clausers-photo.jpg",
+  "logo": "/images/pimg/clausers-logo.png",
+  "color": "#2F80ED",
+  "biz": "Clauser's Service Center",
+  "line": "Thanks, {name}!",
+  "fallback": "Thank You!"
+ },
+ "slug": "clausers"
+}

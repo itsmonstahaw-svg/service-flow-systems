@@ -1,0 +1,13 @@
+{
+ "name": "The Exotic Bunch",
+ "kind": "card",
+ "params": {
+  "photo": "/images/pimg/exotic-bunch-photo.jpg",
+  "logo": "/images/pimg/exotic-bunch-logo.png",
+  "color": "#15803D",
+  "biz": "The Exotic Bunch",
+  "line": "Thanks, {name}!",
+  "fallback": "Thank You!"
+ },
+ "slug": "exotic-bunch"
+}

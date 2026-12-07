@@ -1,0 +1,17 @@
+{
+ "name": "A1 Auto Mobile Repair",
+ "kind": "photo",
+ "params": {
+  "photo": "/images/pimg/a1-photo.jpg",
+  "color": "#D62828",
+  "box": {
+   "x": 0.1,
+   "y": 0.865,
+   "w": 0.8,
+   "h": 0.105
+  },
+  "line": "Thanks, {name}!",
+  "fallback": "Thank You!"
+ },
+ "slug": "a1"
+}

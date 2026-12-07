@@ -1,0 +1,42 @@
+[
+ {
+  "slug": "powers",
+  "name": "Powers Mobile Detailing",
+  "kind": "photo"
+ },
+ {
+  "slug": "air-time",
+  "name": "Air Time Mechanical",
+  "kind": "photo"
+ },
+ {
+  "slug": "a1",
+  "name": "A1 Auto Mobile Repair",
+  "kind": "photo"
+ },
+ {
+  "slug": "big-brother",
+  "name": "A Big Brother Company",
+  "kind": "card"
+ },
+ {
+  "slug": "clausers",
+  "name": "Clauser's Service Center",
+  "kind": "card"
+ },
+ {
+  "slug": "onsite",
+  "name": "On-Site Mobile Mechanic",
+  "kind": "card"
+ },
+ {
+  "slug": "crusader",
+  "name": "Crusader Lighting & Electrical",
+  "kind": "card"
+ },
+ {
+  "slug": "exotic-bunch",
+  "name": "The Exotic Bunch",
+  "kind": "card"
+ }
+]

@@ -1,0 +1,13 @@
+{
+ "name": "On-Site Mobile Mechanic",
+ "kind": "card",
+ "params": {
+  "photo": "/images/pimg/onsite-photo.jpg",
+  "logo": "/images/pimg/onsite-logo.png",
+  "color": "#E4572E",
+  "biz": "On-Site Mobile Mechanic",
+  "line": "Thanks, {name}!",
+  "fallback": "Thank You!"
+ },
+ "slug": "onsite"
+}

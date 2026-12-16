@@ -384,7 +384,7 @@ function wireYouTubeFacade(frame) {
   playBtn.addEventListener('click', start);
   thumb.addEventListener('click', start);
 }
-document.querySelectorAll('#heroVideoFrame, .testi-vcard-frame').forEach(wireYouTubeFacade);
+document.querySelectorAll('#heroVideoFrame, .testi-vcard-frame, .vrev-card[data-yt-id]').forEach(wireYouTubeFacade);
 
 // Testimonial video that's a file on our own site (poster image + our play button, native controls
 // once playing). Returns the <video> so the carousel can pause it; onPlayingChange(true/false) lets
@@ -415,7 +415,11 @@ function wireLocalVideo(frame, onPlayingChange) {
   }
   return video;
 }
-document.querySelectorAll('.testi-vcard-frame[data-local-video]').forEach((f) => wireLocalVideo(f));
+document.querySelectorAll('.testi-vcard-frame[data-local-video], .vrev-card[data-local-video]').forEach((f) => wireLocalVideo(f));
+// Video reviews row: only one review plays at a time.
+document.querySelectorAll('.vrev-card video').forEach((v) => v.addEventListener('play', () => {
+  document.querySelectorAll('.vrev-card video').forEach((o) => { if (o !== v) o.pause(); });
+}));
 
 // Lazy-loads the YouTube IFrame API (only needed by the homepage carousel below, since that's
 // the only place that has to know play/pause state); resolves once window.YT.Player exists.

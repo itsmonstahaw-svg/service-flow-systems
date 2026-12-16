@@ -4339,3 +4339,12 @@ a.vrev-pill:hover { border-color: rgba(251,185,23,.6); background: rgba(255,255,
 }
 .vx-pill-wrap { display: flex; justify-content: center; margin-bottom: 4px; }
 .vx-pill-wrap .hero-pill { color: #0b0d14; background: #fff; border-color: rgba(11,13,20,.12); box-shadow: 0 4px 14px rgba(11,13,20,.06); }
+/* tighter facts band */
+.facts-inner { padding-top: 22px; padding-bottom: 22px; }
+.fact strong { font-size: clamp(26px, 2.6vw, 34px); }
+@media (max-width: 700px) {
+  .facts-inner { padding-top: 2px; padding-bottom: 2px; }
+  .fact { padding: 12px 0; }
+  .fact strong { font-size: 1.5rem; }
+  .fact span { font-size: .9rem; }
+}

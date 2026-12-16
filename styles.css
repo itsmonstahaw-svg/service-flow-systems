@@ -4348,3 +4348,4 @@ a.vrev-pill:hover { border-color: rgba(251,185,23,.6); background: rgba(255,255,
   .fact strong { font-size: 1.5rem; }
   .fact span { font-size: .9rem; }
 }
+.facts-band + .vrev { padding-top: 22px; }

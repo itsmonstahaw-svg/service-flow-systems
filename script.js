@@ -6,13 +6,15 @@ window.addEventListener('scroll', () => {
 
 // Mobile nav toggle
 document.getElementById('navToggle').addEventListener('click', () => {
-  document.getElementById('navMobile').classList.toggle('open');
+  const open = document.getElementById('navMobile').classList.toggle('open');
+  navbar.classList.toggle('menu-open', open);
 });
 
 // Close mobile nav on link click
 document.querySelectorAll('.nav-mobile a').forEach(link => {
   link.addEventListener('click', () => {
     document.getElementById('navMobile').classList.remove('open');
+    navbar.classList.remove('menu-open');
   });
 });
 

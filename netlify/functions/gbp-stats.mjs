@@ -9,7 +9,7 @@ const CLIENTS = [
   { id: "air-time", query: "Air Time Mechanical, Inc. Concord CA", phone: "(925) 639-5233" },
   { id: "big-brother", query: "A Big Brother Company Middleburg Heights OH", phone: "(216) 446-1541" },
   { id: "clausers", query: "Clauser's Service Center Auburn PA", phone: "(570) 671-1237" },
-  { id: "powers", query: "Powers Mobile Detailing Service", name: "Powers Mobile Detailing Service", cid: "951868822512094263", phone: "(256) 464-1721" },
+  { id: "powers", place_id: "ChIJ8x819kds660RN0yanqa3NQ0", query: "Powers Mobile Detailing Service", name: "Powers Mobile Detailing Service", cid: "951868822512094263", phone: "(256) 464-1721" },
   { id: "onsite", query: "On-Site Mobile Mechanic Brook Park OH", phone: "(216) 385-9297" },
   { id: "a1", query: "A1 Auto Mobile Repair LLC Enigma GA", phone: "(229) 848-0682" },
   { id: "crusader", query: "Crusader Lighting & Electrical Morton Grove IL", phone: "(773) 808-8875" },
@@ -49,6 +49,7 @@ async function cidLocation(cid) {
 }
 
 async function findId(c, key) {
+  if (c.place_id) return c.place_id; // service-area listings (no address) never show in text search: use the known Place ID
   const body = { textQuery: c.query, maxResultCount: 10 };
   const at = c.cid ? await cidLocation(c.cid).catch(() => null) : null;
   if (at) body.locationBias = { circle: { center: at, radius: 2000 } };

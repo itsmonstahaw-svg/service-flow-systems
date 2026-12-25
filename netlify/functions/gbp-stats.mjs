@@ -11,7 +11,7 @@ const CLIENTS = [
   { id: "clausers", query: "Clauser's Service Center Auburn PA", phone: "(570) 671-1237" },
   { id: "powers", place_id: "ChIJ8x819kds660RN0yanqa3NQ0", query: "Powers Mobile Detailing Service", name: "Powers Mobile Detailing Service", cid: "951868822512094263", phone: "(256) 464-1721" },
   { id: "onsite", query: "On-Site Mobile Mechanic Brook Park OH", phone: "(216) 385-9297" },
-  { id: "a1", query: "A1 Auto Mobile Repair LLC Enigma GA", phone: "(229) 848-0682" },
+  { id: "a1", query: "A1 Auto Mobile Repair LLC Enigma GA", phone: "(229) 303-8796" },
   { id: "crusader", query: "Crusader Lighting & Electrical Morton Grove IL", phone: "(773) 808-8875" },
   { id: "exotic-bunch", query: "The Exotic Bunch Joplin MO", phone: "(417) 825-4606" },
   { id: "tri", query: "Tri Refrigeration & HVAC Houston TX", phone: "" },

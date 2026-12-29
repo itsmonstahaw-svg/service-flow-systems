@@ -263,7 +263,7 @@ s.click(47.6, 53.1)
 # ============ S10 more reviews -> #1 -> calls (copied from v2's three cards)
 s = Scene(57.7, 61.45)
 sc = lambda x, title, inner: f"<div class='card' style='left:{x}px;top:230px;width:400px;height:430px;border-radius:18px;text-align:center;padding-top:26px'><div class='mut' style='font-size:26px;font-weight:600'>{title}</div>{inner}</div>"
-s.l(57.9, sc(470, 'More reviews', "<div style='font-size:130px;font-weight:900;line-height:1.3;margin-top:24px'>100</div><div style='color:#f5b400;font-size:42px;letter-spacing:6px'>★★★★★</div>"), sfx='chime')
+s.l(57.9, sc(470, 'More reviews', f"<div style='position:relative;width:370px;margin:40px auto 0'><img src='file:///home/claude/v4/shots/g_after_crop.png' style='width:370px;display:block;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)'><div class='a' style='left:74px;top:165px;width:103px;height:25px;border:3px solid #f3b200;border-radius:8px'></div></div><div style='font-size:40px;font-weight:900;margin-top:22px'>100 <span style='font-size:26px;color:#6b7280;font-weight:600'>Google reviews</span></div><div style='color:#f5b400;font-size:34px;letter-spacing:5px'>★★★★★</div>"), sfx='chime')
 ar = lambda x: f"<div class='a' style='left:{x}px;top:395px;color:#f3b200;font-size:60px;font-weight:900'>→</div>"
 s.l(58.9, ar(885), sfx=False)
 s.l(59.05, sc(960, 'Google ranking', "<div style='font-size:130px;font-weight:900;line-height:1.3;margin-top:24px'>#1</div><span style='background:#f3b200;font-weight:800;font-size:25px;padding:8px 24px;border-radius:999px'>Top of Google</span>"), sfx='chime')
@@ -483,12 +483,15 @@ s.l(191.7, pill(560, 640, "🎁 2-week free trial", 'y', 28), sfx='chime')
 s.l(193.4, pill(930, 640, "✓ No contract", 'dk', 28))
 s.l(194.6, pill(1200, 640, "✓ Cancel anytime", 'dk', 28))
 
-# ============ S24 testimonials
+# ============ S24 testimonials (the site's client reviews section, "Check out our testimonials.")
 s = Scene(196.6, 199.7)
-s.l(196.65, "<div class='h' style='top:40px;font-size:54px'>Check out our <b>testimonials</b> ↓</div>")
-for i, k in enumerate(['t6', 't5', 't4', 'ta', 'tb', 'tm']):
-    x = 560 + (i % 3) * 400; y = 160 + (i // 3) * 290
-    s.l(196.8 + i * 0.12, f"<div class='a' style='left:{x}px;top:{y}px;width:370px;height:260px;border-radius:16px;overflow:hidden;border:4px solid #fff;box-shadow:0 20px 50px rgba(0,0,0,.5)'><img src='{I[k]}' style='width:100%;height:100%;object-fit:cover'><div class='a' style='left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:32px;text-align:center;line-height:76px'>▶</div></div>")
+s.l(196.65, "<img class='a' src='file:///home/claude/v4/testi/head.png' style='left:487px;top:82px;width:918px'>", sfx='bloop')
+s.l(196.95, "<img class='a' src='file:///home/claude/v4/testi/card0.png' style='left:484px;top:289px;width:212px'>", anim='pop', sfx='bloop')
+s.l(197.12, "<img class='a' src='file:///home/claude/v4/testi/card1.png' style='left:714px;top:339px;width:212px'>", anim='pop', sfx='bloop')
+s.l(197.29, "<img class='a' src='file:///home/claude/v4/testi/card2.png' style='left:944px;top:289px;width:212px'>", anim='pop', sfx='bloop')
+s.l(197.46, "<img class='a' src='file:///home/claude/v4/testi/card3.png' style='left:1173px;top:339px;width:212px'>", anim='pop', sfx='bloop')
+s.l(197.63, "<img class='a' src='file:///home/claude/v4/testi/card4.png' style='left:1403px;top:289px;width:212px'>", anim='pop', sfx='bloop')
+s.l(197.80, "<img class='a' src='file:///home/claude/v4/testi/card5.png' style='left:1632px;top:339px;width:212px'>", anim='pop', sfx='bloop')
 
 # ============ S25 book a call (v3b 159-end)
 s = Scene(199.7, 206.4)

@@ -1,6 +1,9 @@
 """Sound effects = the exact sounds from the old VSL (v3b), cut out of sfs-vsl-v3b.mp4 (see sfx/):
   whoosh  - v3b 0.00s (before the voice), scene changes and big elements (phones, browsers, headlines, name tag)
-  ping    - v3b's bloop + chime (31 copies averaged): every card / chip / element that pops in
+  bloop   - v3b's rising bloop (11 copies averaged): info elements coming in (chips, cards, thumbnails)
+  chime   - v3b's bling (C-major chime): wins (new calls, #1, photo, reviews, Called in 2 minutes, Ads on...)
+  ping    - bloop + chime together: map client cards (as in v3b)
+  ring    - phone ringing, 440 + 480 Hz bursts (same tone and level as v3b's call scene)
   twinkle - v3b's sparkle (award, + more jobs, Ads switched on, Different trades, Book a call)
   tick    - v3b's tick (10 copies averaged): Sent ticks, Booked flips, list items, counter
   key     - 12 real keystrokes from v3b's search typing, picked at random per letter
@@ -16,9 +19,9 @@ LV = json.load(open(f'{D}/sfx/levels.json'))
 def load(n):
     r, x = wavfile.read(f'{D}/sfx/{n}_v3b.wav'); x = x.astype(np.float64)
     return x / np.abs(x).max() * LV[n]
-S = {n: load(n) for n in ['whoosh', 'ping', 'twinkle', 'tick', 'pop', 'climb', 'click']}
+S = {n: load(n) for n in ['whoosh', 'ping', 'twinkle', 'tick', 'pop', 'climb', 'click', 'bloop', 'chime', 'ring']}
 KEYS = np.load(f'{D}/sfx/keys_v3b.npy') * LV['key']
-LEAD = dict(whoosh=0.23, ping=0.02, twinkle=0.05, tick=0.01, key=0.006, pop=0.003, climb=0.02, click=0.005)
+LEAD = dict(bloop=0.01, chime=0.01, ring=0.0, whoosh=0.23, ping=0.02, twinkle=0.05, tick=0.01, key=0.006, pop=0.003, climb=0.02, click=0.005)
 rng = np.random.default_rng(3)
 track = np.zeros(int((END + 2) * SR))
 def put(sig, t):
@@ -32,10 +35,10 @@ for sc in meta:
     for c in sc.get('clicks', []): ev.append((c, 'click'))
 ev.sort()
 BIG = [t for t, k in ev if k in ('whoosh', 'twinkle')]
-last = {}; used = []; gap = dict(whoosh=0.7, ping=0.22, twinkle=0.5, tick=0.12, key=0.03, pop=0.2, climb=0.5, click=0.2)
+last = {}; used = []; gap = dict(bloop=0.15, chime=0.25, ring=1.0, whoosh=0.7, ping=0.22, twinkle=0.5, tick=0.12, key=0.03, pop=0.2, climb=0.5, click=0.2)
 for t, k in ev:
     if t - last.get(k, -9) < gap[k]: continue
-    if k == 'ping' and any(abs(t - u) < 0.2 for u in BIG): continue
+    if k in ('ping', 'bloop') and any(abs(t - u) < 0.2 for u in BIG): continue
     last[k] = t; used.append((t, k))
     put(KEYS[rng.integers(len(KEYS))] if k == 'key' else S[k], t - LEAD[k])
 from collections import Counter

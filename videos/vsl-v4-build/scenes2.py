@@ -88,7 +88,7 @@ class Scene:
             import re as _re
             head = html.lstrip()[:260]
             big = any(k in head for k in ("class='browser'", "class='phone'", "class='h'", "<svg"))
-            sfx = 'whoosh' if big else 'ping'
+            sfx = 'whoosh' if big else 'bloop'
         if sfx is False: sfx = None
         s.L.append(dict(t=t, out=out, anim=anim, html=page(html), sfx=sfx, move=move, pulse=pulse))
     def fx(s, t, out, **kw):
@@ -125,17 +125,17 @@ def prow(i, name, n, sc, rev, gray=False):
     return f"""<div class='a' style='left:500px;top:{y}px;width:1000px;height:115px;{sep}padding:22px 30px;{op}'>
 <div style='font-size:32px;font-weight:700;color:{c}'>{name}</div><div style='font-size:24px;color:#555;margin-top:6px'>{stars(sc,24)} {hl} · Open now</div>
 <div class='a' style='right:30px;top:35px;background:#e8effd;color:#1a73e8;font-weight:700;font-size:24px;padding:8px 18px;border-radius:999px'>📞 Call</div></div>"""
-s.l(7.7, prow(0, 'Main Street Auto', 80, 5, 80))
-s.l(8.0, prow(1, 'Valley Garage', 46, 4, 46))
-s.l(8.3, prow(2, 'Your business', 3, 3, 3, True))
-s.l(10.8, sfx='pop', html="<div class='a' style='left:735px;top:210px;width:176px;height:92px;border:4px solid #f3b200;border-radius:16px;box-shadow:0 0 24px rgba(243,178,0,.6)'></div>")
+s.l(7.7, prow(0, 'Main Street Auto', 80, 5, 80), sfx=False)
+s.l(8.0, prow(1, 'Valley Garage', 46, 4, 46), sfx=False)
+s.l(8.3, prow(2, 'Your business', 3, 3, 3, True), sfx=False)
+s.l(10.8, sfx=False, html="<div class='a' style='left:735px;top:210px;width:176px;height:92px;border:4px solid #f3b200;border-radius:16px;box-shadow:0 0 24px rgba(243,178,0,.6)'></div>")
 def ncall(i): return f"""<div class='card' style='left:1520px;top:{240+i*104}px;width:350px;height:88px;border-radius:14px;display:flex;align-items:center;gap:18px;padding:0 20px'>
 <div style='width:54px;height:54px;border-radius:12px;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:30px'>📞</div>
 <div><div style='font-size:24px;font-weight:600'>New call</div><div style='font-size:19px;color:#4b5563'>→ Main Street Auto</div></div></div>"""
 lost = lambda n: pill(560, 640, f"Jobs lost this week:&nbsp; {n}", 'r', 30)
 for i, t in enumerate([8.6, 9.4, 10.4]):
-    s.l(t, ncall(i))
-    s.l(t, lost(i + 1), out=[9.4, 10.4, None][i], anim='up' if i == 0 else 'none')
+    s.l(t, ncall(i), sfx='chime')
+    s.l(t, lost(i + 1), out=[9.4, 10.4, None][i], anim='up' if i == 0 else 'none', sfx=False)
 
 # ============ S3 Brendan + before (v3b 11.7-17.3)
 s = Scene(11.7, 17.25)
@@ -187,9 +187,9 @@ cnts = [34, 41, 52, 64, 77, 88, 100]
 for k, n in enumerate(cnts):
     tt = 28.6 if k == 0 else 29.3 + k * 0.17
     nxt = (29.3 + (k + 1) * 0.17) if k < len(cnts) - 1 else None
-    s.l(tt, clrow(718, n), out=nxt, anim='up' if k == 0 else 'none', sfx=('ping' if k == 0 else ('tick' if k % 2 == 0 else False)), move=(30.85, 31.3, 0, 0, 0, -450))
+    s.l(tt, clrow(718, n), out=nxt, anim='up' if k == 0 else 'none', sfx=('bloop' if k == 0 else ('tick' if k % 2 == 0 else False)), move=(30.85, 31.3, 0, 0, 0, -450))
 s.l(30.85, "<div></div>", sfx='climb')
-s.l(31.4, "<div class='a' style='left:1500px;top:304px;background:#f3b200;font-weight:800;font-size:24px;padding:4px 16px;border-radius:999px'>#1</div>", anim='pop')
+s.l(31.4, "<div class='a' style='left:1500px;top:304px;background:#f3b200;font-weight:800;font-size:24px;padding:4px 16px;border-radius:999px'>#1</div>", anim='pop', sfx='chime')
 
 # ============ S7 past customers + card text (v3b 32.3-41) + review reply (v3b 41-45)
 s = Scene(32.3, 43.6)
@@ -203,7 +203,7 @@ s.l(34.45, pill(500, 40, "📱 Texted every one", 'y', 29), out=40.8)
 PX, PY = 1190, 60
 s.l(35.0, phone_shell(PX, PY, header="Clauser's Service Center"))
 s.l(36.5, f"<div class='a bub gin' style='left:{PX+30}px;top:{PY+190}px;font-size:26px;letter-spacing:3px'>• • •</div>", out=37.0, sfx=False)
-s.l(37.0, anim='pop', html=f"<div class='a' style='left:{PX+28}px;top:{PY+190}px;width:250px;border-radius:20px;overflow:hidden'><img src='{I['dad']}' style='width:250px;display:block'></div>")
+s.l(37.0, anim='pop', sfx='chime', html=f"<div class='a' style='left:{PX+28}px;top:{PY+190}px;width:250px;border-radius:20px;overflow:hidden'><img src='{I['dad']}' style='width:250px;display:block'></div>")
 s.l(37.7, f"<div class='a bub gin' style='left:{PX+28}px;top:{PY+540}px;width:300px'>Hey Sarah! Brendan from Clauser's here 🙏 Thanks for trusting us with your car. Mind leaving a quick review?</div>")
 s.l(38.9, pill(690, 690, "Their name, on his card ✍️ →", 'w', 28), out=40.8)
 s.l(41.7, f"<div class='a bub blu' style='left:{PX+150}px;top:{PY+735}px;width:250px'>Aww that's so sweet! Just left you 5 stars ⭐</div>")
@@ -212,7 +212,7 @@ rv = lambda n: card(500, 250, 600, 265, f"""<div style='padding:24px 28px'><div 
 <div style='margin:14px 0 10px'>{stars(n,38)}</div><div style='font-size:23px;color:#374151'>"Brendan is simply the best! He's honest and cares about his customers."</div><div class='mut' style='font-size:18px;margin-top:8px'>Trisha D. · just now</div></div>""", 'border-radius:16px;')
 for k in range(6):
     t = 42.4 + k * 0.12
-    s.l(t, rv(k), out=(42.4 + (k + 1) * 0.12 if k < 5 else None), anim='up' if k == 0 else 'none')
+    s.l(t, rv(k), out=(42.4 + (k + 1) * 0.12 if k < 5 else None), anim='up' if k == 0 else 'none', sfx=('chime' if k == 0 else None))
 
 # ============ S8 before/after (v3b 45-50)
 s = Scene(43.6, 46.95)
@@ -225,29 +225,52 @@ def ba(x, lab, img, box, ring):
 <div class='a' style='left:{int(bx*k)}px;top:{int(by*k)}px;width:{int(bw*k)}px;height:30px;border:3px solid #f3b200;border-radius:8px'></div></div></div>"""
 s.l(43.7, f"<img class='a' src='{I['gb_b']}' style='left:470px;top:100px;width:620px;box-shadow:0 24px 70px rgba(0,0,0,.5);border-radius:6px'>")
 s.l(45.0, f"<img class='a' src='{I['gb_a']}' style='left:1180px;top:100px;width:620px;box-shadow:0 24px 70px rgba(0,0,0,.5);border-radius:6px'>", anim='pop')
-s.l(45.7, pill(800, 730, "34 → 100 reviews in 4 weeks", 'y', 32))
+s.l(45.7, pill(800, 730, "34 → 100 reviews in 4 weeks", 'y', 32), sfx='chime')
 
-# ============ S9 review routing (v4 only, v3b card style)
+# ============ S9 review gate (copied from v2: form on phone, cursor picks stars, cards either side)
 s = Scene(46.95, 57.65)
-def rcard(y, who, n, quote):
-    return card(470, y, 620, 200, f"""<div style='padding:22px 28px'><div class='mut' style='font-size:20px'>New review · {who}</div><div style='margin:8px 0'>{stars(n,40)}</div><div style='font-size:22px;color:#374151'>{quote}</div></div>""", 'border-radius:16px;')
-for k in range(6):
-    s.l(47.3 + k * 0.13, rcard(120, 'Dakota B.', k, '"Great experience, very open and honest about pricing!"'), out=(47.3 + (k + 1) * 0.13 if k < 5 else None), anim='up' if k == 0 else 'none')
-arrow = lambda y: f"<div class='a' style='left:1120px;top:{y}px;color:#fff;font-size:64px;font-weight:900'>→</div>"
-s.l(48.4, arrow(175), sfx=False)
-s.l(48.8, card(1220, 120, 560, 200, f"<div style='padding:30px 30px'><div class='row' style='gap:14px;font-size:32px;font-weight:800'>{G(40)} Posted on Google</div><div style='font-size:22px;color:#15803d;font-weight:700;margin-top:14px'>✓ Public, helps you rank</div></div>", 'border-radius:16px;'))
-s.l(50.9, pill(470, 372, "😤 Some people want to ruin your day", 'r', 27))
-s.l(53.1, rcard(460, 'customer', 2, '<span class="mut">1 to 3 stars</span>'))
-s.l(54.2, arrow(515), sfx=False)
-s.l(54.9, card(1220, 460, 560, 200, "<div style='padding:30px'><div style='font-size:32px;font-weight:800'>🔒 Private feedback</div><div style='font-size:22px;color:#4b5563;margin-top:14px'>Only Brendan sees it</div></div>", 'border-radius:16px;'))
+PX, PY = 740, 40
+LOGO = f"<div style='margin:0 auto;width:170px;height:54px;border-radius:8px;background:#0f1b3d;display:flex;align-items:center;justify-content:center'><img src='{I['cl_logo']}' style='height:46px'></div>"
+def srow(i, n):
+    return f"<div class='a row' style='left:{PX+48}px;top:{PY+262+i*67}px;width:344px;height:60px;gap:16px;padding:0 14px;font-size:23px'><div style='width:24px;height:24px;border-radius:50%;border:2.5px solid #9ca3af;background:#fff'></div><span style='color:#f5b400;letter-spacing:4px;font-size:24px'>{'★'*n}</span><span style='color:#374151'>({n} Star{'s' if n > 1 else ''})</span></div>"
+form = f"<div class='a' style='left:{PX+35}px;top:{PY+105}px;width:370px;height:505px;background:#fff;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.08);padding:26px 0'>{LOGO}<div style='font-size:27px;font-weight:800;margin:30px 0 0 26px'>How did we do? *</div></div>"
+s.l(46.97, phone_shell(PX, PY).replace("background:#fff;color:#111", "background:#f3f4f6;color:#111"), sfx='whoosh')
+s.l(46.97, form, sfx=False)
+for i in range(5): s.l(46.97, srow(i, 5 - i), sfx=False)
+hl = lambda rows, col: ''.join(f"<div class='a' style='left:{PX+48}px;top:{PY+262+i*67}px;width:344px;height:60px;border-radius:10px;background:{col}'></div>" for i in rows)
+dot = lambda i: f"<div class='a' style='left:{PX+67}px;top:{PY+284+i*67}px;width:16px;height:16px;border-radius:50%;background:#16a34a'></div>"
+s.l(47.65, hl([0, 1], '#dcf5e3') + ''.join(srow(i, 5 - i) for i in (0, 1)) + dot(0), out=49.9, anim='fade', sfx=False)
+s.l(48.35, f"<svg class='a' style='left:{PX+420}px;top:{PY+250}px' width='160' height='80'><path d='M5 40 C 50 20, 90 20, 150 34' stroke='#16a34a' stroke-width='5' fill='none' stroke-linecap='round'/></svg>", out=49.9, anim='fade', sfx=False)
+s.l(48.4, card(1290, 220, 480, 295, f"""<div style='padding:24px 30px'><span style='background:#dcf5e3;color:#15803d;font-weight:700;font-size:20px;padding:5px 14px;border-radius:999px'>4 or 5 stars</span>
+<div class='row' style='gap:10px;font-size:34px;font-weight:800;margin-top:12px'>{G(36)} Google review</div><div class='mut' style='font-size:21px'>Clauser's Service Center</div>
+<div style='color:#f5b400;font-size:48px;letter-spacing:6px;margin:8px 0 10px'>★★★★★</div>
+<div style='background:#15924a;color:#fff;font-weight:800;font-size:24px;text-align:center;border-radius:10px;padding:12px'>✓ Posted</div></div>""", 'border-radius:22px;'), out=49.9, sfx='chime')
+s.l(53.15, hl([2, 3, 4], '#fde2e2') + ''.join(srow(i, 5 - i) for i in (2, 3, 4)) + dot(3), anim='fade', sfx=False)
+s.l(53.6, f"<svg class='a' style='left:{PX-260}px;top:{PY+380}px' width='270' height='140'><path d='M20 5 C 30 70, 120 115, 262 118' stroke='#e0484f' stroke-width='5' fill='none' stroke-linecap='round'/></svg>", anim='fade', sfx=False)
+pf = lambda txt: card(290, 110, 400, 312, f"""<div style='padding:22px 26px'><span style='background:#fde2e2;color:#dc2626;font-weight:700;font-size:19px;padding:5px 14px;border-radius:999px'>1 to 3 stars</span>
+<div style='font-size:31px;font-weight:800;margin-top:10px'>Private feedback</div><div class='mut' style='font-size:18px'>"How can we do better?"</div>
+<div style='border:2px solid #e5e7eb;border-radius:10px;height:92px;margin-top:10px;padding:10px 12px;font-size:19px'>{txt}</div></div>""", 'border-radius:22px;')
+s.l(53.7, pf(''), out=54.0)
+s.typing(54.0, 54.85, 'Took a little longer than I expected.', pf)
+s.l(54.9, "<div class='a row' style='left:316px;top:380px;gap:8px;font-size:21px;font-weight:800'>✉️ Sent to Brendan only</div>")
+s.l(55.8, card(1290, 260, 480, 230, f"""<div style='padding:24px 30px'><div class='row' style='gap:10px;font-size:28px;font-weight:800'>{G(30)} Google Business Profile</div><div class='mut' style='font-size:20px'>Clauser's Service Center</div>
+<div class='sk2' style='width:380px;margin-top:18px;background:#e8eaf0'></div><div class='sk2' style='width:300px;margin-top:12px;background:#e8eaf0'></div>
+<div style='color:#dc2626;font-weight:800;font-size:25px;margin-top:18px'>🚫 Never posted here</div></div>""", 'border-radius:22px;'))
+s.l(56.6, pill(1290, 564, "Only the good ones go public", 'g', 28), sfx='chime')
+s.cursor((47.0, 1500, 960), (47.5, PX + 80, PY + 295), (49.6, PX + 80, PY + 300), (50.5, PX + 200, PY + 560), (52.9, PX + 80, PY + 495), (57.6, PX + 84, PY + 500))
+s.click(47.6, 53.1)
 
-# ============ S10 more reviews -> rank -> calls
+# ============ S10 more reviews -> #1 -> calls (copied from v2's three cards)
 s = Scene(57.7, 61.45)
-s.l(57.9, pill(560, 300, "⭐ More reviews", 'w', 32))
-s.l(58.7, sfx=False, html="<div class='a' style='left:862px;top:296px;color:#fff;font-size:50px;font-weight:900'>→</div>")
-s.l(59.0, pill(950, 300, "📈 Rank higher", 'w', 32))
-s.l(59.9, sfx=False, html="<div class='a' style='left:1232px;top:296px;color:#fff;font-size:50px;font-weight:900'>→</div>")
-s.l(60.3, pill(1320, 300, "📞 More calls", 'y', 32))
+sc = lambda x, title, inner: f"<div class='card' style='left:{x}px;top:230px;width:400px;height:430px;border-radius:18px;text-align:center;padding-top:26px'><div class='mut' style='font-size:26px;font-weight:600'>{title}</div>{inner}</div>"
+s.l(57.9, sc(470, 'More reviews', "<div style='font-size:130px;font-weight:900;line-height:1.3;margin-top:24px'>100</div><div style='color:#f5b400;font-size:42px;letter-spacing:6px'>★★★★★</div>"), sfx='chime')
+ar = lambda x: f"<div class='a' style='left:{x}px;top:395px;color:#f3b200;font-size:60px;font-weight:900'>→</div>"
+s.l(58.9, ar(885), sfx=False)
+s.l(59.05, sc(960, 'Google ranking', "<div style='font-size:130px;font-weight:900;line-height:1.3;margin-top:24px'>#1</div><span style='background:#f3b200;font-weight:800;font-size:25px;padding:8px 24px;border-radius:999px'>Top of Google</span>"), sfx='chime')
+s.l(60.0, ar(1375), sfx=False)
+s.l(60.1, sc(1450, 'Phone', ''), sfx='chime')
+for i, t in enumerate([60.35, 60.6, 60.85, 61.1]):
+    s.l(t, f"<div class='a row' style='left:1484px;top:{290+i*62}px;width:332px;height:50px;gap:14px;padding:0 18px;background:#ecfdf3;border-radius:10px;font-size:22px;font-weight:600'>📞 New call</div>", sfx='tick')
 
 # ============ S11 posting (v3b 50-59)
 s = Scene(61.5, 70.35)
@@ -255,16 +278,16 @@ rv2 = lambda n: card(700, 60, 620, 175, f"<div style='padding:20px 26px'><div cl
 for k in range(6):
     s.l(62.0 + k * 0.12, rv2(k), out=(62.0 + (k + 1) * 0.12 if k < 5 else 66.7), anim='up' if k == 0 else 'none')
 def post(x, plat, col, img, q):
-    return f"""<div class='card' style='left:{x}px;top:360px;width:420px;overflow:hidden;border-radius:14px'>
-<div class='row' style='padding:14px 16px;gap:10px'><div style='width:40px;height:40px;border-radius:50%;background:#0f1b3d;display:flex;align-items:center;justify-content:center;overflow:hidden'><img src='{I['cl_logo']}' style='width:34px'></div>
-<div style='flex:1'><div style='font-size:19px;font-weight:700'>Clauser's Service Center</div><div class='mut' style='font-size:15px'>Just now</div></div><div style='font-weight:700;font-size:20px;color:{col}'>{plat}</div></div>
-<div style='position:relative;height:260px'><img src='{img}' style='width:100%;height:100%;object-fit:cover'><div class='a' style='left:0;right:0;bottom:0;padding:40px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff'>
-<div class='stars' style='font-size:26px'>★★★★★</div><div style='font-size:19px;font-weight:700'>{q}</div></div></div>
-<div class='mut' style='padding:10px 16px;font-size:16px'>👍 Like &nbsp;💬 Comment &nbsp;↗ Share</div></div>"""
+    return f"""<div class='card' style='left:{x}px;top:360px;width:420px;height:380px;overflow:hidden;border-radius:14px'>
+<div class='row' style='padding:14px 16px;gap:10px;height:70px'><div style='width:42px;height:42px;border-radius:50%;background:#0f1b3d;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none'><img src='{I['cl_logo']}' style='width:36px'></div>
+<div style='flex:1;min-width:0'><div style='font-size:16px;font-weight:700;white-space:nowrap'>Clauser's Service Center</div><div class='mut' style='font-size:15px'>Just now</div></div><div style='font-weight:700;font-size:18px;color:{col};flex:none'>{plat}</div></div>
+<div style='position:relative;height:262px'><img src='{img}' style='width:100%;height:100%;object-fit:cover'><div class='a' style='left:0;right:0;bottom:0;height:130px;padding:0 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;display:flex;flex-direction:column;justify-content:flex-end'>
+<div class='stars' style='font-size:27px'>★★★★★</div><div style='font-size:20px;font-weight:700;line-height:1.25'>{q}</div></div></div>
+<div class='mut' style='padding:12px 16px;font-size:16px'>👍 Like &nbsp;💬 Comment &nbsp;↗ Share</div></div>"""
 s.l(64.0, post(470, 'Facebook', '#1877f2', I['job1'], '"Great experience, very open and honest!"'))
 s.l(64.9, post(940, 'Instagram', '#e1306c', I['job2'], '"Brendan is simply the best!"'))
 s.l(65.6, post(1410, 'Google', '#34a853', I['job4'], '"Does the job right, and fast."'))
-s.l(67.0, pill(740, 40, "📷 + job photos every day", 'y', 26))
+s.l(67.0, pill(740, 40, "📷 + job photos every day", 'y', 26), sfx='chime')
 for i, (d, k, t) in enumerate([('Mon', 'job3', 67.3), ('Tue', 'job5', 67.6), ('Wed', 'job1', 68.1), ('Thu', 'job2', 68.5)]):
     s.l(t, f"<div class='a' style='left:{740+i*230}px;top:110px;width:210px;height:150px;border-radius:12px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.5)'><img src='{I[k]}' style='width:100%;height:100%;object-fit:cover'><div class='a' style='left:8px;top:8px;background:#fff;font-weight:800;font-size:16px;padding:2px 10px;border-radius:6px'>{d}</div></div>")
 
@@ -285,13 +308,20 @@ s.click(78.3)
 s = Scene(82.7, 90.65)
 PX, PY = 745, 40
 def callscr(missed):
-    rings = '' if missed else ''.join(f"<div class='a' style='left:50%;top:420px;width:{d}px;height:{d}px;margin-left:{-d//2}px;margin-top:{-d//2}px;border-radius:50%;border:2px solid rgba(255,255,255,{o})'></div>" for d, o in [(300, .08), (230, .14), (160, .22)])
-    top = "<div style='font-size:22px;color:#f87171;font-weight:700'>Missed call</div>" if missed else "<div style='font-size:20px;color:#9ca3af'>mobile</div>"
-    btn = '' if missed else "<div class='a' style='left:70px;bottom:120px;width:80px;height:80px;border-radius:50%;background:#ef4444'></div><div class='a' style='right:70px;bottom:120px;width:80px;height:80px;border-radius:50%;background:#22c55e'></div>"
-    inner = f"<div style='text-align:center;padding-top:110px'><div style='font-size:40px;font-weight:600'>(570) 555-0187</div>{top}</div>{rings}<div class='a' style='left:50%;top:380px;margin-left:-40px;width:80px;height:80px;border-radius:50%;background:#4a6fd8;opacity:{.35 if missed else 1}'></div>{btn}"
-    return phone_shell(PX, PY, inner, dark=True)
+    top = "<div style='text-align:center;padding-top:96px'><div style='font-size:42px;font-weight:600;color:#fff'>(570) 555-0187</div><div style='font-size:19px;color:#9ca3af'>mobile</div></div>"
+    if missed:
+        mid = "<div class='a' style='left:50%;top:330px;margin-left:-70px;width:140px;height:140px;border-radius:50%;border:4px solid #ef5350;display:flex;align-items:center;justify-content:center;font-size:66px'>✖️</div><div class='a' style='left:0;right:0;top:500px;text-align:center;color:#ff6b5e;font-size:36px;font-weight:800'>Missed call</div>"
+        btn = ''
+    else:
+        mid = "<div class='a' style='left:50%;top:320px;margin-left:-50px;width:100px;height:100px;border-radius:50%;background:#3b4558;display:flex;align-items:center;justify-content:center;font-size:46px'>👤</div>"
+        btn = "<div class='a' style='left:58px;bottom:110px;width:96px;height:96px;border-radius:50%;background:#ef5350;display:flex;align-items:center;justify-content:center;font-size:40px'>📵</div><div class='a' style='right:58px;bottom:110px;width:96px;height:96px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center;font-size:40px'>📞</div>"
+    return phone_shell(PX, PY, top + mid + btn, dark=True)
+rings = lambda d, o: f"<div class='a' style='left:{PX+215-d//2}px;top:{PY+383-d//2}px;width:{d}px;height:{d}px;border-radius:50%;border:3px solid rgba(255,255,255,{o})'></div>"
 s.l(82.75, callscr(False), out=88.4)
-s.l(88.4, callscr(True), anim='fade')
+for k, (d, o) in enumerate([(160, .55), (240, .35), (320, .2)]):
+    s.l(82.9, rings(d, o), out=88.4, anim='fade', sfx=False, pulse=(1.4, -k * 0.9))
+s.l(88.4, callscr(True), anim='pop', sfx='bloop')
+s.l(83.0, '<div></div>', sfx='ring'); s.l(85.7, '<div></div>', sfx='ring')
 s.l(84.9, pill(1270, 200, "💼 With a customer?", 'dk', 26))
 s.l(86.0, pill(1270, 290, "🚗 Driving?", 'dk', 26))
 s.l(87.3, pill(1270, 380, "🚽 On the toilet?", 'dk', 26))
@@ -302,13 +332,13 @@ PX, PY = 760, 50
 s.l(90.75, phone_shell(PX, PY, header="Clauser's Service Center"))
 s.l(91.1, f"<div class='a' style='left:{PX}px;width:430px;top:{PY+178}px;text-align:center;color:#dc2626;font-size:16px;font-weight:600'>📵 Missed call · 2:14 PM</div>")
 s.l(91.9, f"<div class='a bub gin' style='left:{PX+28}px;top:{PY+210}px;font-size:26px;letter-spacing:3px'>• • •</div>", out=92.6)
-s.l(92.6, f"<div class='a bub gin' style='left:{PX+28}px;top:{PY+210}px;width:300px'>Hey, it's Brendan at Clauser's 👋 Sorry I missed you, I'm with a customer. What can I help with?</div>")
+s.l(92.6, sfx='chime', html=f"<div class='a bub gin' style='left:{PX+28}px;top:{PY+210}px;width:300px'>Hey, it's Brendan at Clauser's 👋 Sorry I missed you, I'm with a customer. What can I help with?</div>")
 s.l(92.6, pill(1260, 250, "⚡ Sent automatically", 'y', 29))
 s.l(93.0, pill(1260, 340, "⏱️ Within seconds", 'w', 29))
 inp = lambda tx: f"<div class='a' style='left:{PX+28}px;top:{PY+810}px;width:374px;height:48px;border-radius:24px;border:2px solid #e5e7eb;background:#fff;font-size:19px;padding:11px 18px;color:#111'>{tx}</div>"
 s.typing(94.2, 95.3, 'My brakes are grinding 😩', inp, out=95.5)
 s.l(95.5, f"<div class='a bub blu' style='left:{PX+170}px;top:{PY+375}px;width:232px'>My brakes are grinding 😩</div>")
-s.l(96.3, pill(1260, 470, "✓ Lead saved", 'g', 29))
+s.l(96.3, pill(1260, 470, "✓ Lead saved", 'g', 29), sfx='chime')
 
 # ============ S15 missed calls board (v3b 86-90)
 s = Scene(98.1, 102.05)
@@ -321,7 +351,7 @@ for i, (n, d) in enumerate(calls):
     tb = 99.4 + i * 0.22
     s.l(98.3 + i * 0.1, st('Lost', '#fee2e2', '#dc2626'), out=tb, sfx=False)
     s.l(tb, st('Booked ✓', '#dcfce7', '#15803d'), anim='pop', sfx='tick')
-s.l(100.5, "<div class='a' style='left:1390px;top:200px;width:380px;height:320px;border-radius:18px;background:#14213f;border:1.5px solid rgba(255,255,255,.12);text-align:center;padding-top:40px'><div style='color:#cbd5e1;font-size:26px;font-weight:600'>Jobs won back</div><div style='color:#f3b200;font-size:150px;font-weight:900;line-height:1.2'>+5</div></div>")
+s.l(100.5, sfx='chime', html="<div class='a' style='left:1390px;top:200px;width:380px;height:320px;border-radius:18px;background:#14213f;border:1.5px solid rgba(255,255,255,.12);text-align:center;padding-top:40px'><div style='color:#cbd5e1;font-size:26px;font-weight:600'>Jobs won back</div><div style='color:#f3b200;font-size:150px;font-weight:900;line-height:1.2'>+5</div></div>")
 
 # ============ S16 website (v3b 90-99)
 s = Scene(102.1, 121.0)
@@ -334,13 +364,13 @@ for i, u in enumerate(svc):
     s.l(108.1 + i * 0.25, sfx='tick', html=f"<div class='a row' style='left:1326px;top:{218+i*70}px;width:450px;height:60px;gap:14px;background:#f5f7fb;border-radius:10px;padding:0 18px;font-size:22px'><span style='color:#16a34a;font-weight:800'>✓</span>{u}</div>", out=110.7)
 sq = lambda q: f"<div class='card' style='left:500px;top:524px;width:600px;height:70px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 22px;font-size:24px'>{G(26)} {q}</div>"
 s.typing(110.8, 113.0, 'brake repair in Auburn', sq, out=114.0)
-s.l(114.0, f"<div class='card' style='left:500px;top:524px;width:600px;height:130px;border-radius:14px;padding:16px 22px'><div class='row' style='gap:12px;font-size:22px'>{G(24)} brake repair in Auburn</div><div class='row' style='gap:12px;margin-top:14px'><span style='background:#f3b200;font-weight:800;font-size:20px;padding:3px 12px;border-radius:999px'>#1</span><b style='font-size:26px;color:#1f1fa3'>Clauser's · Brake Repair in Auburn, PA</b></div></div>", anim='fade')
+s.l(114.0, f"<div class='card' style='left:500px;top:524px;width:600px;height:130px;border-radius:14px;padding:16px 22px'><div class='row' style='gap:12px;font-size:22px'>{G(24)} brake repair in Auburn</div><div class='row' style='gap:12px;margin-top:14px'><span style='background:#f3b200;font-weight:800;font-size:20px;padding:3px 12px;border-radius:999px'>#1</span><b style='font-size:26px;color:#1f1fa3'>Clauser's · Brake Repair in Auburn, PA</b></div></div>", anim='fade', sfx='chime')
 def qform(f):
     v = ["Sarah M.", "(570) 555-0142", "Brakes grinding"] if f else ["", "", ""]
     fl = ''.join(f"<div style='font-size:17px;font-weight:700;margin:10px 0 4px'>{l} *</div><div style='background:#fff;color:#111;border-radius:6px;height:40px;padding:8px 12px;font-size:19px'>{x}</div>" for l, x in zip(["Full Name", "Phone", "What do you need?"], v))
     return f"<div class='a' style='left:1290px;top:250px;width:420px;padding:22px 26px;background:#2563eb;color:#fff;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.5)'><div style='font-size:28px;font-weight:900;text-align:center'>GET A FREE QUOTE</div>{fl}<div style='margin-top:16px;background:#f59e0b;border-radius:8px;text-align:center;font-weight:800;font-size:22px;padding:10px'>SEND</div></div>"
 s.l(118.4, qform(False), out=119.2)
-s.l(119.2, qform(True), anim='none', sfx='tick')
+s.l(119.2, qform(True), anim='none', sfx='chime')
 s.l(120.0, "<div class='card' style='left:1480px;top:740px;width:350px;height:80px;border-radius:16px;padding:12px 18px'><div style='font-size:21px;font-weight:700'>💬 Hi! Need a quote?</div><div class='mut' style='font-size:16px'>Text us here, we reply fast.</div></div>")
 
 # ============ S17 straight to phone, not inbox (v3b 99-108)
@@ -350,13 +380,14 @@ lead = f"""<div style='text-align:center;padding-top:6px'><div style='width:60px
 <div style='margin:22px 16px;background:#f1f2f6;border-radius:16px;padding:16px;font-size:18px;line-height:1.4'><b>Hey!</b> Someone is requesting a free quote. Call them <b>ASAP</b>:
 <div style='background:#fff;border-radius:10px;padding:12px;margin-top:10px;font-size:17px'>Name <b>Sarah M.</b><br>Phone <b>(570) 555-0142</b><br>Message <b>Brakes grinding</b></div></div>
 <div class='a' style='left:14px;right:14px;bottom:70px;display:flex;gap:12px'><div style='flex:1;background:#22c55e;color:#fff;border-radius:12px;text-align:center;font-weight:700;font-size:22px;padding:14px'>📞 Call</div><div style='flex:1;background:#2563eb;color:#fff;border-radius:12px;text-align:center;font-weight:700;font-size:22px;padding:14px'>💬 Text</div></div>"""
-s.l(121.0, phone_shell(PX, PY, lead))
+s.l(121.0, phone_shell(PX, PY, lead), sfx='chime')
 s.l(121.9, pill(880, 90, "⚡ Straight to your phone", 'y', 29))
 s.l(123.9, pill(470, 190, "✉️ Not an email inbox", 'r', 28))
 inbox_rows = ''.join(f"<div class='a' style='left:26px;top:{90+i*53}px;width:650px;height:53px;border-top:1px solid #f1f3f7;display:flex;align-items:center;gap:16px'><div style='width:18px;height:18px;border:2px solid #d1d5db;border-radius:4px'></div><div class='sk2' style='width:140px'></div><div class='sk2' style='width:260px'></div></div>" for i in range(6))
 s.l(124.4, card(470, 280, 700, 460, f"<div class='row' style='justify-content:space-between;padding:22px 26px'><b style='font-size:26px'>✉️ Inbox</b><span class='mut' style='font-size:18px'>1,311 unread</span></div>{inbox_rows}", 'border-radius:16px;'))
 s.l(124.6, sfx='tick', html="<div class='a' style='left:470px;top:478px;width:700px;height:53px;background:#fdf3d6;display:flex;align-items:center;padding:0 26px;font-size:19px'><b>Website quote request</b>&nbsp;<span class='mut'>Sarah M. · Brakes grinding</span></div>", out=125.9)
 s.l(125.9, pill(830, 572, "Buried 🪦", 'r', 30))
+s.l(130.25, pill(560, 790, "📞 Called in 2 minutes", 'g', 28), sfx='chime')
 s.cursor((127.0, 1500, 980), (129.6, 1355, 810), (131.2, 1360, 815))
 s.click(130.1)
 
@@ -368,7 +399,7 @@ apps = [("📞", "Missed call", "(570) 555-0187", "#ef4444", 137.3), ("💬", "T
 for i, (ic, t, sub, c, tt) in enumerate(apps):
     s.l(tt, f"<div class='a row' style='left:{PX+13}px;top:{PY+200+i*96}px;width:404px;height:96px;gap:16px;padding:0 22px;border-bottom:1px solid #eef0f4;background:#fff'><div style='width:58px;height:58px;border-radius:50%;background:{c};color:#fff;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center'>{ic}</div><div><div style='font-size:21px;font-weight:700'>{t}</div><div class='mut' style='font-size:18px'>{sub}</div></div><div class='a mut' style='right:22px;top:20px;font-size:15px'>now</div></div>")
 s.l(134.1, pill(1260, 250, "📲 Every new lead, saved", 'w', 29))
-s.l(141.2, pill(1260, 340, "📥 Every lead in one place", 'y', 29))
+s.l(141.2, pill(1260, 340, "📥 Every lead in one place", 'y', 29), sfx='chime')
 s.l(143.5, pill(1260, 430, "✓ Nothing slips through the cracks", 'g', 27))
 
 # ============ S19 full year (v3b 108-123)
@@ -379,17 +410,17 @@ nodes = [("✓", "Job done", 146.1), ("3m", "Check-in", 146.4), ("6m", "Tune-up 
 for i, (n, lab, t) in enumerate(nodes):
     x = 480 + i * 380; last = i == 3
     s.l(t, f"<div class='a' style='left:{x}px;top:151px;width:82px;height:82px;border-radius:50%;background:{'#f3b200' if last else '#0f1b3d'};border:4px solid #f3b200;color:{'#1b1400' if last else '#fff'};font-weight:800;font-size:28px;display:flex;align-items:center;justify-content:center'>{n}</div><div class='a' style='left:{x-80}px;top:245px;width:242px;text-align:center;color:#fff;font-weight:600;font-size:22px'>{lab}</div>")
-s.l(148.2, card(500, 390, 560, 290, "<div style='padding:20px 24px'><div class='mut' style='font-size:17px'>Text from Clauser's · 6 months later</div><div class='bub gin' style='margin-top:10px;font-size:20px'>Hey Mike, it's Brendan 👋 Time for your PA state inspection. Reply YES and we'll book you in.</div></div>", 'border-radius:16px;'))
-s.l(150.8, "<div class='a bub blu' style='left:800px;top:575px;width:240px;text-align:center;font-size:20px'>YES please! 🙌</div>")
-s.l(151.0, pill(522, 630, "🔁 Repeat job booked", 'g', 19))
-s.l(151.7, card(1110, 390, 560, 175, "<div style='padding:20px 24px'><div class='mut' style='font-size:17px'>New referral</div><div style='font-size:26px;font-weight:800;margin:4px 0'>Mike sent his neighbour 🏡</div><div style='font-size:20px;color:#374151'>Jessica R. · \"Mike said you're the guy. My brakes are squeaking.\"</div></div>", 'border-radius:16px;'))
+s.l(148.2, card(500, 390, 560, 312, "<div style='padding:20px 24px'><div class='mut' style='font-size:17px'>Text from Clauser's · 6 months later</div><div class='bub gin' style='margin-top:10px;font-size:20px'>Hey Mike, it's Brendan 👋 Time for your PA state inspection. Reply YES and we'll book you in.</div></div>", 'border-radius:16px;'))
+s.l(150.8, sfx='chime', html="<div class='a bub blu' style='left:800px;top:560px;width:240px;text-align:center;font-size:20px'>YES please! 🙌</div>")
+s.l(151.0, pill(524, 628, "🔁 Repeat job booked", 'g', 19), sfx=False)
+s.l(151.7, sfx='chime', html=card(1110, 390, 560, 175, "<div style='padding:20px 24px'><div class='mut' style='font-size:17px'>New referral</div><div style='font-size:26px;font-weight:800;margin:4px 0'>Mike sent his neighbour 🏡</div><div style='font-size:20px;color:#374151'>Jessica R. · \"Mike said you're the guy. My brakes are squeaking.\"</div></div>", 'border-radius:16px;'))
 s.l(155.0, pill(1110, 640, "+ more jobs", 'y', 30), sfx='twinkle')
-s.l(156.7, pill(1340, 640, "$0 on new leads", 'g', 28))
+s.l(156.7, pill(1340, 640, "$0 on new leads", 'g', 28), sfx='chime')
 
 # ============ S20 Google Ads switch (v3b 123-128)
 s = Scene(158.8, 163.3)
 for i, (lab, t) in enumerate([("✓ Reviews", 159.2), ("✓ Posting", 159.6), ("✓ Website", 159.9)]):
-    s.l(t, pill(560 + i * 270, 70, lab, 'g', 27))
+    s.l(t, pill(560 + i * 270, 70, lab, 'g', 27), sfx='tick')
 def tog(on):
     knob = "right:8px;" if on else "left:8px;"
     sub = "<div style='color:#16a34a;font-size:22px;font-weight:600'>Live in your area</div>" if on else "<div class='mut' style='font-size:22px'>Off</div>"
@@ -397,7 +428,7 @@ def tog(on):
 <div style='flex:1'><div style='font-size:46px;font-weight:900;line-height:1.05'>Local Google Ads</div>{sub}</div>
 <div style='position:relative;width:170px;height:88px;border-radius:44px;background:{'#22c55e' if on else '#d1d5db'}'><div class='a' style='top:8px;{knob}width:72px;height:72px;border-radius:50%;background:#fff'></div></div></div>""", 'border-radius:18px;')
 s.l(160.6, tog(False), out=161.6)
-s.l(161.6, tog(True), anim='none', sfx=False)
+s.l(161.6, tog(True), anim='none', sfx='chime')
 s.l(161.9, pill(820, 540, "🚀 Ads switched on", 'y', 30), sfx='twinkle')
 s.cursor((160.2, 1500, 980), (161.4, 1250, 375), (163.3, 1260, 380))
 s.click(161.55)
@@ -412,9 +443,9 @@ s.l(164.0, f"""<div class='a' style='left:494px;top:250px;width:952px;height:200
 <div class='a' style='right:26px;top:40px;background:#22c55e;color:#fff;font-weight:800;font-size:26px;padding:14px 30px;border-radius:12px'>📞 Call</div></div>""")
 for i in range(3):
     s.l(164.3 + i * 0.15, sfx=False, html=f"<div class='a' style='left:500px;top:{490+i*95}px;width:940px;height:95px'><div class='a' style='left:30px;top:22px;width:48px;height:48px;border-radius:50%;background:#e5e7eb'></div><div class='a sk1' style='left:110px;top:26px;width:330px'></div><div class='a sk2' style='left:110px;top:54px;width:520px'></div></div>")
-s.l(164.1, pill(1500, 230, "⬆️ Very top of Google", 'y', 28))
-s.l(166.2, pill(1500, 330, "📍 Nearby customer", 'w', 28))
-s.l(168.2, pill(1500, 430, "📞 They call you", 'g', 28))
+s.l(164.1, pill(1500, 230, "⬆️ Very top of Google", 'y', 28), sfx='chime')
+s.l(166.2, pill(1500, 330, "📍 Nearby customer", 'w', 28), sfx='chime')
+s.l(168.2, pill(1500, 430, "📞 They call you", 'g', 28), sfx='chime')
 s.cursor((166.0, 1600, 980), (167.6, 1380, 310), (169.7, 1385, 315))
 s.click(167.9)
 
@@ -438,17 +469,17 @@ cl = [('42', I['cl_logo'], 'Auto repair shop', 'Pennsylvania', 170.9, (70, -10))
       ('13', I['lg_a1'], 'Mobile mechanic', 'Georgia', 179.8, (70, 40)), ('01', I['lg_pw'], 'Mobile detailer', 'Alabama', 181.7, (-310, 40))]
 for sid, lg, tr, stn, t, (ox, oy) in cl:
     cx, cy = cen(sid)
-    s.l(t, sfx=False, anim='fade', html=mapsvg([sid]) + f"<div class='a' style='left:{cx-11}px;top:{cy-11}px;width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid #e0364f'></div>")
+    s.l(t, sfx='bloop', anim='fade', html=mapsvg([sid]) + f"<div class='a' style='left:{cx-11}px;top:{cy-11}px;width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid #e0364f'></div>")
     s.l(t, f"<div class='a' style='left:{cx-40}px;top:{cy-40}px;width:80px;height:80px;border-radius:50%;border:3px solid rgba(255,255,255,.7)'></div>", out=t + 1.2, anim='fade', sfx=False)
-    s.l(t + 0.1, f"<div class='a' style='left:{cx+ox}px;top:{cy+oy}px;width:230px;height:140px;border-radius:12px;background:#14213f;border:2px solid #3a5797;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:center;padding-top:12px'><img src='{lg}' style='height:58px;max-width:200px;object-fit:contain'><div style='color:#fff;font-weight:800;font-size:21px;margin-top:4px'>{tr}</div><div style='color:#8fb0ff;font-size:18px'>📍 {stn}</div></div>")
+    s.l(t + 0.25, sfx='ping', html=f"<div class='a' style='left:{cx+ox}px;top:{cy+oy}px;width:230px;height:140px;border-radius:12px;background:#14213f;border:2px solid #3a5797;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:center;padding-top:12px'><img src='{lg}' style='height:58px;max-width:200px;object-fit:contain'><div style='color:#fff;font-weight:800;font-size:21px;margin-top:4px'>{tr}</div><div style='color:#8fb0ff;font-size:18px'>📍 {stn}</div></div>")
 
 # ============ S23 nutshell + offer (v3b 150-159)
 s = Scene(186.5, 196.6)
 s.l(186.6, "<div class='h' style='top:120px;font-size:48px'>In a nutshell</div>")
 tiles = [("📈", "Rank higher", 187.2), ("📞", "More calls", 188.3), ("📥", "More leads", 189.3), ("💰", "More jobs", 190.3)]
 for i, (e, lab, t) in enumerate(tiles):
-    s.l(t, f"<div class='card' style='left:{468+i*348}px;top:252px;width:330px;height:296px;border-radius:14px;border:5px solid #f3b200;text-align:center;padding-top:62px'><div style='font-size:96px;line-height:1'>{e}</div><div style='font-size:32px;font-weight:800;margin-top:22px'>{lab}</div></div>")
-s.l(191.7, pill(560, 640, "🎁 2-week free trial", 'y', 28))
+    s.l(t, sfx='chime', html=f"<div class='card' style='left:{468+i*348}px;top:252px;width:330px;height:296px;border-radius:14px;border:5px solid #f3b200;text-align:center;padding-top:62px'><div style='font-size:96px;line-height:1'>{e}</div><div style='font-size:32px;font-weight:800;margin-top:22px'>{lab}</div></div>")
+s.l(191.7, pill(560, 640, "🎁 2-week free trial", 'y', 28), sfx='chime')
 s.l(193.4, pill(930, 640, "✓ No contract", 'dk', 28))
 s.l(194.6, pill(1200, 640, "✓ Cancel anytime", 'dk', 28))
 

@@ -134,12 +134,12 @@ p7 = phone(740, 60, sms)
 scene(36.0, 40.8, [(36.0, page(p7)), (37.9, page(p7 + chip(1220, 330, "📸 Their name on the card")))])
 # S8 34 -> 100
 def ba(after):
-    s = f"""<div class='card abs' style='left:560px;top:200px;width:420px;padding:34px;text-align:center;opacity:.85'><div class='muted' style='font-size:24px;font-weight:800'>BEFORE</div><div style='font-size:120px;font-weight:900'>34</div><div style='font-size:28px'>Google reviews</div></div>"""
+    shot = lambda fn, x, y, lab, ring: f"<div class='abs' style='left:{x}px;top:{y}px'><div class='chip {'' if ring else 'dark'}' style='position:relative;margin-bottom:14px;font-size:24px'>{lab}</div><img src='file:///home/claude/v4/shots/{fn}' style='width:640px;display:block;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);{'outline:6px solid #f6c343;' if ring else 'opacity:.9;'}'></div>"
+    s = shot('g_before.png', 470, 230, 'BEFORE · 34 reviews', False)
     if after:
-        s += """<div class='abs' style='left:1010px;top:330px;color:#f6c343;font-size:90px;font-weight:900'>→</div>
-<div class='card abs' style='left:1130px;top:170px;width:460px;padding:34px;text-align:center;outline:6px solid #f6c343'><div style='font-size:24px;font-weight:800;color:#b45309'>AFTER</div><div style='font-size:150px;font-weight:900'>100</div><div style='font-size:28px'><span class='stars'>★★★★★</span> 5.0</div></div>"""
+        s += "<div class='abs' style='left:1135px;top:420px;color:#f6c343;font-size:80px;font-weight:900'>→</div>" + shot('g_after.png', 1225, 230, 'AFTER · 100 reviews', True)
     return s
-scene(40.8, 46.9, [(40.8, page(ba(False))), (44.9, page(ba(True))), (45.6, page(ba(True) + chip(880, 620, "34 → 100 in 4 weeks")))])
+scene(40.8, 46.9, [(40.8, page(ba(False))), (44.9, page(ba(True))), (45.6, page(ba(True) + chip(960, 700, "34 → 100 in 4 weeks")))])
 # S9 gate
 g1 = """<div class='card abs' style='left:560px;top:150px;width:420px;padding:28px;text-align:center'><div class='stars' style='font-size:52px'>★★★★★</div><div style='font-size:26px;font-weight:700'>4–5 stars</div></div>
 <div class='abs' style='left:1010px;top:190px;color:#fff;font-size:70px;font-weight:900'>→</div>

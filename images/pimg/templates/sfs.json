@@ -1,0 +1,21 @@
+{
+ "slug": "sfs",
+ "name": "Service Flow Systems (Michael)",
+ "kind": "photo",
+ "params": {
+  "photo": "/images/pimg/sfs-photo.jpg",
+  "color": "#386fc3",
+  "line": "{name}!",
+  "fallback": "See you soon!",
+  "box": {
+   "x": 0.04,
+   "y": 0.36,
+   "w": 0.58,
+   "h": 0.1
+  },
+  "boxFill": "#ffffff",
+  "boxStroke": "#386fc3",
+  "boxStrokeWidth": 2,
+  "boxRadius": 4
+ }
+}

@@ -64,17 +64,63 @@ def scene_layers(t):
                 if L['_inst'] or t >= to + 0.2: continue
                 op_out = 1 - (t - to) / 0.2
             else: op_out = 1.0
+            sc_ = 1.0
             if an == 'none': op_in, dy = 1.0, 0
             elif an == 'fade': op_in, dy = min(1, (t - ti) / 0.3), 0
+            elif an == 'pop':
+                u = min(1, (t - ti) / 0.35); op_in, dy = min(1, u * 2), 0
+                sc_ = 0.82 + 0.18 * (1 - (1 - u) ** 3) + 0.04 * np.sin(np.pi * u)
             else:
                 u = min(1, (t - ti) / 0.38); op_in, dy = ease(u), int(26 * (1 - ease(u)))
+            dx = 0
+            if L.get('move'):
+                m0, m1, x0, y0, x1, y1 = L['move']
+                u = ease_io(min(1, max(0, (t - m0) / (m1 - m0))))
+                dx = int(x0 + (x1 - x0) * u); dy += int(y0 + (y1 - y0) * u)
             op = op_in * op_out * sop
+            if L.get('pulse'):
+                f, ph = L['pulse']; op *= 0.45 + 0.55 * (0.5 + 0.5 * np.sin(2 * np.pi * f * (t - ti) + ph))
             if op <= 0.003: continue
-            if 'pan' in L:
-                res.append(('pan', L['pan'], op, dy, t))
-            else:
-                res.append(('img', load(L['png']), op, dy, t))
+            if 'pan' in L: res.append(('pan', L['pan'], op, dy, t, 0, 1))
+            elif 'fx' in L: res.append(('fx', L['fx'], op, dy, t, 0, 1))
+            else: res.append(('img', load(L['png']), op, dy, t, dx, sc_))
     return res
+scache = {}
+def scaled(layer, s):
+    k = (id(layer), round(s, 3))
+    if k not in scache:
+        y0, x0, rgb, a = layer
+        h, w = a.shape[:2]; nh, nw = max(1, int(h * s)), max(1, int(w * s))
+        r2 = cv2.resize(rgb, (nw, nh), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR)
+        a2 = cv2.resize(a[..., 0], (nw, nh), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR)[..., None]
+        scache[k] = (int(y0 + (h - nh) / 2), int(x0 + (w - nw) / 2), r2, a2)
+        if len(scache) > 400: scache.clear()
+    return scache[k]
+def draw_fx(out, F, op, t):
+    if F['type'] == 'sheen':
+        x, y, w, h = F['rect']; t0, t1 = F['t0'], F['t1']
+        if not (t0 <= t <= t1): return
+        u = (t - t0) / (t1 - t0); u = ease_io(u)
+        reg = out[y:y + h, x:x + w].astype(np.float32)
+        yy_, xx_ = np.mgrid[0:h, 0:w].astype(np.float32)
+        pos = -260 + (w + 520) * u
+        d = (xx_ + (yy_ - h / 2) * 0.32) - pos
+        band = np.clip(1 - np.abs(d) / 95, 0, 1) ** 1.3 * 0.42 + np.clip(1 - np.abs(d - 120) / 25, 0, 1) * 0.18
+        al = (band * op)[..., None]
+        if F.get('mask') is not None:
+            pass
+        out[y:y + h, x:x + w] = (reg * (1 - al) + 255 * al).astype(np.uint8)
+    elif F['type'] == 'ring':
+        cx, cy, r, th = F['cx'], F['cy'], F['r'], F['th']
+        u = ease_io(min(1, max(0, (t - F['t0']) / (F['t1'] - F['t0']))))
+        if u <= 0: return
+        m = np.zeros((2 * r + 2 * th, 2 * r + 2 * th), np.uint8)
+        c0 = r + th
+        cv2.ellipse(m, (c0, c0), (r, r), -90, 0, 360 * u, 255, th, cv2.LINE_AA)
+        x0, y0 = cx - c0, cy - c0
+        al = (m.astype(np.float32) / 255 * op)[..., None]
+        reg = out[y0:y0 + m.shape[0], x0:x0 + m.shape[1]].astype(np.float32)
+        out[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] = (reg * (1 - al) + np.array(F['color'], np.float32) * al).astype(np.uint8)
 CUR = None
 def cursor_img():
     global CUR
@@ -173,8 +219,13 @@ def caption(t):
 
 def frame(t, cam):
     out = BG.copy()
-    for kind, L, op, dy, tt in scene_layers(t):
-        if kind == 'img': blend(out, L, op, dy)
+    for kind, L, op, dy, tt, dx, s_ in scene_layers(t):
+        if kind == 'img':
+            if L is None: continue
+            if abs(s_ - 1) > 1e-3: L = scaled(L, s_)
+            if dx: L = (L[0], L[1] + dx, L[2], L[3])
+            blend(out, L, op, dy)
+        elif kind == 'fx': draw_fx(out, L, op, tt)
         else:
             src = loadpan(L)
             u = min(1, max(0, (tt - L['t0']) / (L['t1'] - L['t0']))); u = ease_io(u)

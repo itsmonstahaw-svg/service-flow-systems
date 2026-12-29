@@ -6,14 +6,12 @@ V = '/home/claude/v4'
 RAW = '/home/claude/raw.mp4'
 END = 206.4
 
-# ---------- background (v3b look: deep navy, blue bloom centre-right, warm glow top-right)
+# ---------- background (measured from v3b frames)
 yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32)
-base = np.array([6, 15, 38], np.float32)
-def blob(cx, cy, r, col, k):
-    d = np.exp(-(((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r)))
-    return d[..., None] * np.array(col, np.float32) * k
-bg = base + blob(1180, 360, 520, [30, 45, 70], 1.0) + blob(1500, 70, 260, [60, 40, 20], 0.9) + blob(980, 0, 700, [12, 18, 28], 1.0)
-BG = np.clip(bg, 0, 255).astype(np.uint8)
+base = np.array([5, 13, 36], np.float32)
+blue = np.exp(-((xx - 1150) ** 2 / (2 * 700 ** 2) + (yy - 200) ** 2 / (2 * 480 ** 2)))[..., None] * np.array([8, 20, 40], np.float32)
+warm = np.exp(-(((xx - 1480) ** 2 + (yy - 40) ** 2) / (2 * 300 ** 2)))[..., None] * np.array([60, 42, 26], np.float32)
+BG = np.clip(base + blue + warm, 0, 255).astype(np.uint8)
 
 # ---------- scenes (per-layer animation, v3b style)
 meta = json.load(open(f'{V}/scenes2.json'))
@@ -106,7 +104,7 @@ def draw_cursor(out, t):
                 ring = np.zeros((Hh, W), np.uint8)
                 cv2.circle(ring, (int(x), int(y)), r, 255, 5, cv2.LINE_AA)
                 al = (ring.astype(np.float32) / 255 * (1 - u))[..., None]
-                out[:] = (out * (1 - al) + np.array([246, 195, 67], np.float32) * al).astype(np.uint8)
+                out[:] = (out * (1 - al) + np.array([243, 178, 0], np.float32) * al).astype(np.uint8)
         rgb, a = cursor_img()
         blend(out, (int(y) - 4, int(x) - 4, rgb, a), op)
 # ---------- bubble (v3b: x58 y673, 345x365, white 5px border, radius 30)
@@ -145,7 +143,7 @@ for k, (s, e, w) in enumerate(ws):
         chunks.append(cur); cur = []
     cur.append([s, e, w])
 if cur: chunks.append(cur)
-FONT = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf', 60)
+FONT = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf', 50)
 cap_cache = {}
 def cap_img(ci, n):
     key = (ci, n)
@@ -157,12 +155,12 @@ def cap_img(ci, n):
     im = Image.new('RGBA', (tw, 110), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     x = 20
     for t, wd in zip(toks, widths):
-        col = (246, 195, 67, 255) if iskey(t[2]) else (255, 255, 255, 255)
+        col = (240, 176, 4, 255) if iskey(t[2]) else (255, 255, 255, 255)
         d.text((x + 3, 23), t[2], font=FONT, fill=(0, 0, 0, 150))
         d.text((x, 20), t[2], font=FONT, fill=col)
         x += wd + sp
     arr = np.array(im)
-    res = ((1005 - 70), int(960 - tw / 2 + 0), arr[..., :3].astype(np.float32), arr[..., 3:].astype(np.float32) / 255)
+    res = (983 - 20 - FONT.getbbox('lb')[1], int(960 - tw / 2 + 0), arr[..., :3].astype(np.float32), arr[..., 3:].astype(np.float32) / 255)
     cap_cache[key] = res
     return res
 def caption(t):

@@ -32,14 +32,14 @@ html,body{width:1920px;height:1080px;background:transparent;font-family:Inter,sa
 .a{position:absolute}
 .card{position:absolute;background:#fff;border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
 .pill{position:absolute;display:inline-flex;align-items:center;gap:10px;padding:12px 26px;border-radius:999px;font-weight:700;font-size:29px;white-space:nowrap;letter-spacing:-.2px}
-.y{background:#f6c343;color:#1b1400;box-shadow:0 10px 34px rgba(246,195,67,.38)}
+.y{background:#f3b200;color:#1b1400;box-shadow:0 10px 34px rgba(243,178,0,.38)}
 .w{background:#fff;color:#111827;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .r{background:rgba(225,70,95,.13);color:#ff9fb0;border:3px solid #e0566a}
 .g{background:rgba(40,190,110,.12);color:#7cf0ae;border:3px solid #2fbf71}
 .d{background:rgba(255,255,255,.07);color:#eef2ff;border:2.5px solid rgba(255,255,255,.28)}
 .dk{background:rgba(10,18,40,.78);color:#e5e7eb;border:2.5px solid rgba(255,255,255,.18)}
 .h{position:absolute;left:0;width:1920px;text-align:center;color:#fff;font-weight:900;letter-spacing:-1px}
-.h b{color:#f6c343}
+.h b{color:#f3b200}
 .mut{color:#6b7280}
 .row{display:flex;align-items:center}
 .stars{color:#f5b400;letter-spacing:2px}
@@ -83,8 +83,10 @@ class Scene:
     def __init__(s, a, e):
         s.a, s.e, s.L, s.cur, s.clicks = a, e, [], [], []
         SCENES.append(s)
-    def l(s, t, html, out=None, anim='up'):
-        s.L.append(dict(t=t, out=out, anim=anim, html=page(html)))
+    def l(s, t, html, out=None, anim='up', sfx=None):
+        if sfx is None and anim != 'none' and any(k in html for k in ("class='pill", 'New call', 'New lead alert', 'New Google review', 'Jobs won back', 'New referral')):
+            sfx = 'ping'
+        s.L.append(dict(t=t, out=out, anim=anim, html=page(html), sfx=sfx))
     def pan(s, t, img, x, y, w, h, y0, y1, t0, t1, out=None, imgw=None):
         s.L.append(dict(t=t, out=out, anim='up', pan=dict(img=img, x=x, y=y, w=w, h=h, y0=y0, y1=y1, t0=t0, t1=t1, imgw=imgw or w)))
     def typing(s, t0, t1, text, fn, out=None):
@@ -120,7 +122,7 @@ def prow(i, name, n, sc, rev, gray=False):
 s.l(7.7, prow(0, 'Main Street Auto', 80, 5, 80))
 s.l(8.0, prow(1, 'Valley Garage', 46, 4, 46))
 s.l(8.3, prow(2, 'Your business', 3, 3, 3, True))
-s.l(10.8, "<div class='a' style='left:735px;top:210px;width:176px;height:92px;border:4px solid #f6c343;border-radius:16px;box-shadow:0 0 24px rgba(246,195,67,.6)'></div>")
+s.l(10.8, "<div class='a' style='left:735px;top:210px;width:176px;height:92px;border:4px solid #f3b200;border-radius:16px;box-shadow:0 0 24px rgba(243,178,0,.6)'></div>")
 def ncall(i): return f"""<div class='card' style='left:1520px;top:{240+i*104}px;width:350px;height:88px;border-radius:14px;display:flex;align-items:center;gap:18px;padding:0 20px'>
 <div style='width:54px;height:54px;border-radius:12px;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:30px'>📞</div>
 <div><div style='font-size:24px;font-weight:600'>New call</div><div style='font-size:19px;color:#4b5563'>→ Main Street Auto</div></div></div>"""
@@ -136,24 +138,24 @@ s.l(12.8, card(540, 620, 380, 132, "<div style='padding:16px 22px'><div style='f
 s.l(13.9, pill(1080, 110, "⏪ When he started with us", 'd', 28))
 s.l(15.7, f"""<div class='a' style='left:1080px;top:200px;width:620px;padding:22px;background:#151b2b;border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.5)'>
 <div style='margin:0 auto 18px;width:max-content;background:#2a3142;color:#fff;font-weight:800;font-size:28px;padding:6px 22px;border-radius:999px;letter-spacing:1px'>BEFORE</div>
-<div style='position:relative;border:6px solid #f6c343'><img src='{I['g_before']}' style='width:564px;display:block'>
-<div class='a' style='left:{int(108*564/747)}px;top:{int(226*564/747)}px;width:{int(126*564/747)}px;height:30px;border:3px solid #f6c343;border-radius:8px'></div></div></div>""")
+<div style='position:relative;border:6px solid #f3b200'><img src='{I['g_before']}' style='width:564px;display:block'>
+<div class='a' style='left:{int(108*564/747)}px;top:{int(226*564/747)}px;width:{int(126*564/747)}px;height:30px;border:3px solid #f3b200;border-radius:8px'></div></div></div>""")
 
 # ============ S4 award (v3b 17.3-21.8), full award picture
 s = Scene(17.3, 21.8)
-s.l(17.3, "<div class='a' style='left:0;width:1920px;top:62px;text-align:center;color:#f6c343;font-weight:700;font-size:22px;letter-spacing:6px'>LAST MONTH</div>")
+s.l(17.3, "<div class='a' style='left:0;width:1920px;top:62px;text-align:center;color:#f3b200;font-weight:700;font-size:22px;letter-spacing:6px'>LAST MONTH</div>")
 s.l(17.45, f"""<div class='a' style='left:560px;top:110px;width:800px;height:560px;background:#13203f;border-radius:16px;border-top:6px solid #3b6fe0;box-shadow:0 30px 80px rgba(0,0,0,.5)'>
 <div class='a' style='left:34px;top:30px;background:#fff;padding:8px;border-radius:10px'><img src='{I['award']}' style='height:476px;display:block'></div>
 <div class='a' style='left:430px;top:150px;width:340px;color:#fff'><div style='font-size:38px;font-weight:700;line-height:1.2'>Best Auto Repair Shop in Auburn, PA</div>
 <div style='width:40px;height:3px;background:#3b6fe0;margin:16px 0'></div><div style='font-size:19px;color:#cbd5e1;line-height:1.5'>November 2026<br>Ranked from Google reviews</div></div>
 <div class='a' style='left:470px;top:440px'><img src='{I['cl_logo']}' style='height:80px'></div></div>""")
 sp = [(500, 190, 34), (1395, 140, 26), (1430, 340, 22), (1420, 590, 34), (520, 600, 24), (1270, 690, 26)]
-s.l(18.6, ''.join(f"<div class='a' style='left:{x}px;top:{y}px;color:#f6c343;font-size:{z}px'>✦</div>" for x, y, z in sp))
+s.l(18.6, ''.join(f"<div class='a' style='left:{x}px;top:{y}px;color:#f3b200;font-size:{z}px'>✦</div>" for x, y, z in sp))
 s.l(19.2, "<div class='h' style='top:700px;font-size:52px'>Named <b>Best Auto Repair Shop</b> in Auburn</div>")
 
 # ============ S5 timer (v3b 21.8-25.6)
 s = Scene(21.86, 25.65)
-s.l(21.9, "<div class='a' style='left:870px;top:120px;width:180px;height:180px;border-radius:50%;border:9px solid #f6c343;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:46px'>2:00</div>")
+s.l(21.9, "<div class='a' style='left:870px;top:120px;width:180px;height:180px;border-radius:50%;border:9px solid #f3b200;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:46px'>2:00</div>")
 hw = ["Here's", "Here's exactly", "Here's exactly <b>how we did it.</b>"]
 for i, (t, o) in enumerate([(23.3, 23.5), (23.5, 23.9), (23.9, None)]):
     s.l(t, f"<div class='h' style='top:410px;font-size:74px'>{hw[i]}</div>", out=o, anim='up' if i == 0 else 'none')
@@ -170,8 +172,8 @@ def skel(i, y0=270, x0=500):
 <div class='a sk1' style='left:174px;top:38px;width:{340-i*15}px'></div><div class='a sk2' style='left:174px;top:66px;width:520px'></div></div>"""
 for i in range(4): s.l(27.0 + i * 0.2, skel(i), out=30.8)
 def clrow(y, n, badge=False):
-    b = "<div class='a' style='right:30px;top:36px;background:#f6c343;font-weight:800;font-size:24px;padding:4px 16px;border-radius:999px'>#1</div>" if badge else ''
-    return f"""<div class='a' style='left:500px;top:{y}px;width:1080px;height:112px;background:#fdf3d6;border:4px solid #f6c343;border-radius:6px'>
+    b = "<div class='a' style='right:30px;top:36px;background:#f3b200;font-weight:800;font-size:24px;padding:4px 16px;border-radius:999px'>#1</div>" if badge else ''
+    return f"""<div class='a' style='left:500px;top:{y}px;width:1080px;height:112px;background:#fdf3d6;border:4px solid #f3b200;border-radius:6px'>
 <div class='a' style='left:86px;top:24px;width:150px;height:56px;border-radius:8px;background:#0f1b3d;display:flex;align-items:center;justify-content:center'><img src='{I['cl_logo']}' style='height:46px'></div>
 <div class='a' style='left:270px;top:20px'><div style='font-size:30px;font-weight:700;color:#1f1fa3'>Clauser's Service Center</div><div style='font-size:22px'>{stars(5,22)} {n} reviews</div></div>{b}</div>"""
 s.l(28.6, clrow(718, 34), out=30.8)
@@ -206,9 +208,9 @@ def ba(x, lab, img, box, ring):
     bx, by, bw = box
     k = 600 / 747
     return f"""<div class='a' style='left:{x}px;top:110px;width:640px;padding:20px;background:#151b2b;border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.5)'>
-<div style='margin:0 auto 16px;width:max-content;background:{'#f6c343' if ring else '#2a3142'};color:{'#1b1400' if ring else '#fff'};font-weight:800;font-size:28px;padding:6px 22px;border-radius:999px;letter-spacing:1px'>{lab}</div>
-<div style='position:relative;border:6px solid #f6c343'><img src='{img}' style='width:600px;display:block'>
-<div class='a' style='left:{int(bx*k)}px;top:{int(by*k)}px;width:{int(bw*k)}px;height:30px;border:3px solid #f6c343;border-radius:8px'></div></div></div>"""
+<div style='margin:0 auto 16px;width:max-content;background:{'#f3b200' if ring else '#2a3142'};color:{'#1b1400' if ring else '#fff'};font-weight:800;font-size:28px;padding:6px 22px;border-radius:999px;letter-spacing:1px'>{lab}</div>
+<div style='position:relative;border:6px solid #f3b200'><img src='{img}' style='width:600px;display:block'>
+<div class='a' style='left:{int(bx*k)}px;top:{int(by*k)}px;width:{int(bw*k)}px;height:30px;border:3px solid #f3b200;border-radius:8px'></div></div></div>"""
 s.l(43.7, ba(470, 'BEFORE', I['g_before'], (108, 226, 126), False))
 s.l(45.0, ba(1170, 'AFTER', I['g_after'], (104, 226, 132), True))
 s.l(45.7, pill(780, 520, "34 → 100 reviews in 4 weeks", 'y', 32))
@@ -307,7 +309,7 @@ for i, (n, d) in enumerate(calls):
     tb = 99.4 + i * 0.22
     s.l(98.3 + i * 0.1, st('Lost', '#fee2e2', '#dc2626'), out=tb)
     s.l(tb, st('Booked ✓', '#dcfce7', '#15803d'), anim='fade')
-s.l(100.5, "<div class='a' style='left:1390px;top:200px;width:380px;height:320px;border-radius:18px;background:#14213f;border:1.5px solid rgba(255,255,255,.12);text-align:center;padding-top:40px'><div style='color:#cbd5e1;font-size:26px;font-weight:600'>Jobs won back</div><div style='color:#f6c343;font-size:150px;font-weight:900;line-height:1.2'>+5</div></div>")
+s.l(100.5, "<div class='a' style='left:1390px;top:200px;width:380px;height:320px;border-radius:18px;background:#14213f;border:1.5px solid rgba(255,255,255,.12);text-align:center;padding-top:40px'><div style='color:#cbd5e1;font-size:26px;font-weight:600'>Jobs won back</div><div style='color:#f3b200;font-size:150px;font-weight:900;line-height:1.2'>+5</div></div>")
 
 # ============ S16 website (v3b 90-99)
 s = Scene(102.1, 121.0)
@@ -320,7 +322,7 @@ for i, u in enumerate(svc):
     s.l(108.1 + i * 0.25, f"<div class='a row' style='left:1326px;top:{218+i*70}px;width:450px;height:60px;gap:14px;background:#f5f7fb;border-radius:10px;padding:0 18px;font-size:22px'><span style='color:#16a34a;font-weight:800'>✓</span>{u}</div>", out=110.7)
 sq = lambda q: f"<div class='card' style='left:500px;top:524px;width:600px;height:70px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 22px;font-size:24px'>{G(26)} {q}</div>"
 s.typing(110.8, 113.0, 'brake repair in Auburn', sq, out=114.0)
-s.l(114.0, f"<div class='card' style='left:500px;top:524px;width:600px;height:130px;border-radius:14px;padding:16px 22px'><div class='row' style='gap:12px;font-size:22px'>{G(24)} brake repair in Auburn</div><div class='row' style='gap:12px;margin-top:14px'><span style='background:#f6c343;font-weight:800;font-size:20px;padding:3px 12px;border-radius:999px'>#1</span><b style='font-size:26px;color:#1f1fa3'>Clauser's · Brake Repair in Auburn, PA</b></div></div>", anim='fade')
+s.l(114.0, f"<div class='card' style='left:500px;top:524px;width:600px;height:130px;border-radius:14px;padding:16px 22px'><div class='row' style='gap:12px;font-size:22px'>{G(24)} brake repair in Auburn</div><div class='row' style='gap:12px;margin-top:14px'><span style='background:#f3b200;font-weight:800;font-size:20px;padding:3px 12px;border-radius:999px'>#1</span><b style='font-size:26px;color:#1f1fa3'>Clauser's · Brake Repair in Auburn, PA</b></div></div>", anim='fade')
 def qform(f):
     v = ["Sarah M.", "(570) 555-0142", "Brakes grinding"] if f else ["", "", ""]
     fl = ''.join(f"<div style='font-size:17px;font-weight:700;margin:10px 0 4px'>{l} *</div><div style='background:#fff;color:#111;border-radius:6px;height:40px;padding:8px 12px;font-size:19px'>{x}</div>" for l, x in zip(["Full Name", "Phone", "What do you need?"], v))
@@ -332,7 +334,7 @@ s.l(120.0, "<div class='card' style='left:1480px;top:740px;width:350px;height:80
 # ============ S17 straight to phone, not inbox (v3b 99-108)
 s = Scene(121.0, 131.2)
 PX, PY = 1255, 55
-lead = f"""<div style='text-align:center;padding-top:6px'><div style='width:60px;height:60px;border-radius:50%;background:#f6c343;margin:0 auto;font-size:30px;line-height:60px'>🔔</div><div style='font-size:17px;font-weight:600;margin-top:8px'>New lead alert</div></div>
+lead = f"""<div style='text-align:center;padding-top:6px'><div style='width:60px;height:60px;border-radius:50%;background:#f3b200;margin:0 auto;font-size:30px;line-height:60px'>🔔</div><div style='font-size:17px;font-weight:600;margin-top:8px'>New lead alert</div></div>
 <div style='margin:22px 16px;background:#f1f2f6;border-radius:16px;padding:16px;font-size:18px;line-height:1.4'><b>Hey!</b> Someone is requesting a free quote. Call them <b>ASAP</b>:
 <div style='background:#fff;border-radius:10px;padding:12px;margin-top:10px;font-size:17px'>Name <b>Sarah M.</b><br>Phone <b>(570) 555-0142</b><br>Message <b>Brakes grinding</b></div></div>
 <div class='a' style='left:14px;right:14px;bottom:70px;display:flex;gap:12px'><div style='flex:1;background:#22c55e;color:#fff;border-radius:12px;text-align:center;font-weight:700;font-size:22px;padding:14px'>📞 Call</div><div style='flex:1;background:#2563eb;color:#fff;border-radius:12px;text-align:center;font-weight:700;font-size:22px;padding:14px'>💬 Text</div></div>"""
@@ -360,11 +362,11 @@ s.l(143.5, pill(1260, 430, "✓ Nothing slips through the cracks", 'g', 27))
 # ============ S19 full year (v3b 108-123)
 s = Scene(145.4, 158.75)
 s.l(145.45, "<div class='h' style='top:48px;font-size:54px'>A full <b>year</b> of follow-up after every job</div>")
-s.l(146.0, "<div class='a' style='left:520px;top:190px;width:1140px;height:5px;background:#f6c343;border-radius:3px'></div>")
+s.l(146.0, "<div class='a' style='left:520px;top:190px;width:1140px;height:5px;background:#f3b200;border-radius:3px'></div>")
 nodes = [("✓", "Job done", 146.1), ("3m", "Check-in", 146.4), ("6m", "Tune-up reminder", 146.8), ("12m", "Yearly service", 147.2)]
 for i, (n, lab, t) in enumerate(nodes):
     x = 480 + i * 380; last = i == 3
-    s.l(t, f"<div class='a' style='left:{x}px;top:151px;width:82px;height:82px;border-radius:50%;background:{'#f6c343' if last else '#0f1b3d'};border:4px solid #f6c343;color:{'#1b1400' if last else '#fff'};font-weight:800;font-size:28px;display:flex;align-items:center;justify-content:center'>{n}</div><div class='a' style='left:{x-80}px;top:245px;width:242px;text-align:center;color:#fff;font-weight:600;font-size:22px'>{lab}</div>")
+    s.l(t, f"<div class='a' style='left:{x}px;top:151px;width:82px;height:82px;border-radius:50%;background:{'#f3b200' if last else '#0f1b3d'};border:4px solid #f3b200;color:{'#1b1400' if last else '#fff'};font-weight:800;font-size:28px;display:flex;align-items:center;justify-content:center'>{n}</div><div class='a' style='left:{x-80}px;top:245px;width:242px;text-align:center;color:#fff;font-weight:600;font-size:22px'>{lab}</div>")
 s.l(148.2, card(500, 390, 560, 290, "<div style='padding:20px 24px'><div class='mut' style='font-size:17px'>Text from Clauser's · 6 months later</div><div class='bub gin' style='margin-top:10px;font-size:20px'>Hey Mike, it's Brendan 👋 Time for your PA state inspection. Reply YES and we'll book you in.</div></div>", 'border-radius:16px;'))
 s.l(150.8, "<div class='a bub blu' style='left:800px;top:575px;width:240px;text-align:center;font-size:20px'>YES please! 🙌</div>")
 s.l(151.0, pill(522, 630, "🔁 Repeat job booked", 'g', 19))
@@ -392,7 +394,7 @@ s.click(161.55)
 s = Scene(163.3, 169.75)
 sa = lambda q: f"<div class='card' style='left:470px;top:150px;width:1000px;height:640px;border-radius:20px'><div class='row' style='padding:24px 32px;gap:16px;font-size:28px;border-bottom:1px solid #eef0f4'>{G(32)} {q}</div></div>"
 s.typing(163.35, 163.9, 'auto repair near me', sa)
-s.l(164.0, f"""<div class='a' style='left:494px;top:250px;width:952px;height:200px;background:#fdf6dc;border:4px solid #f6c343;border-radius:12px;padding:20px 26px'>
+s.l(164.0, f"""<div class='a' style='left:494px;top:250px;width:952px;height:200px;background:#fdf6dc;border:4px solid #f3b200;border-radius:12px;padding:20px 26px'>
 <div style='font-size:19px;font-weight:800'>Sponsored</div><div class='row' style='gap:18px;margin-top:10px'><div style='width:150px;height:56px;border-radius:8px;background:#0f1b3d;display:flex;align-items:center;justify-content:center'><img src='{I['cl_logo']}' style='height:46px'></div>
 <div style='font-size:34px;font-weight:700;color:#1f1fa3'>Clauser's Service Center</div></div><div style='font-size:22px;margin-top:10px'>{stars(5,22)} 5.0 (100) · Open now · Auburn, PA</div>
 <div class='a' style='right:26px;top:40px;background:#22c55e;color:#fff;font-weight:800;font-size:26px;padding:14px 30px;border-radius:12px'>📞 Call</div></div>""")
@@ -412,7 +414,7 @@ def mapsvg(ids=None, base=False):
     paths = ''
     for k, v in M['states'].items():
         if base: paths += f"<path d='{v['d']}' fill='#1f3a75' stroke='#4a68a8' stroke-width='1.2'/>"
-        elif k in ids: paths += f"<path d='{v['d']}' fill='#e6b022' stroke='#f6c343' stroke-width='1.5'/>"
+        elif k in ids: paths += f"<path d='{v['d']}' fill='#e6b022' stroke='#f3b200' stroke-width='1.5'/>"
     return f"<svg class='a' style='left:{MX}px;top:{MY}px' width='{M['W']*MS}' height='{M['H']*MS}' viewBox='0 0 {M['W']} {M['H']}'>{paths}</svg>"
 def cen(k): c = M['states'][k]['c']; return MX + c[0] * MS, MY + c[1] * MS
 s.l(169.9, "<div class='h' style='top:40px;font-size:56px'>It's not just <b>Brendan</b></div>")
@@ -433,7 +435,7 @@ s = Scene(186.5, 196.6)
 s.l(186.6, "<div class='h' style='top:120px;font-size:48px'>In a nutshell</div>")
 tiles = [("📈", "Rank higher", 187.2), ("📞", "More calls", 188.3), ("📥", "More leads", 189.3), ("💰", "More jobs", 190.3)]
 for i, (e, lab, t) in enumerate(tiles):
-    s.l(t, f"<div class='card' style='left:{468+i*348}px;top:252px;width:330px;height:296px;border-radius:14px;border:5px solid #f6c343;text-align:center;padding-top:62px'><div style='font-size:96px;line-height:1'>{e}</div><div style='font-size:32px;font-weight:800;margin-top:22px'>{lab}</div></div>")
+    s.l(t, f"<div class='card' style='left:{468+i*348}px;top:252px;width:330px;height:296px;border-radius:14px;border:5px solid #f3b200;text-align:center;padding-top:62px'><div style='font-size:96px;line-height:1'>{e}</div><div style='font-size:32px;font-weight:800;margin-top:22px'>{lab}</div></div>")
 s.l(191.7, pill(560, 640, "🎁 2-week free trial", 'y', 28))
 s.l(193.4, pill(930, 640, "✓ No contract", 'dk', 28))
 s.l(194.6, pill(1200, 640, "✓ Cancel anytime", 'dk', 28))

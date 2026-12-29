@@ -84,8 +84,14 @@ class Scene:
         s.a, s.e, s.L, s.cur, s.clicks = a, e, [], [], []
         SCENES.append(s)
     def l(s, t, html, out=None, anim='up', sfx=None):
-        if sfx is None and anim != 'none' and any(k in html for k in ("class='pill", 'New call', 'New lead alert', 'New Google review', 'Jobs won back', 'New referral')):
-            sfx = 'ping'
+        if sfx is None and anim != 'none':
+            import re as _re
+            head = html.lstrip()[:260]
+            m = _re.search(r'width:(\d+)px', head)
+            wid = int(m.group(1)) if m else 0
+            big = any(k in head for k in ("class='browser'", "class='phone'", "class='h'", "<svg")) or ("class='card'" in head and wid >= 500) or ("class='a'" in head and wid >= 600)
+            if big: sfx = 'whoosh'
+            elif any(k in html for k in ("class='pill", 'New call', 'New lead alert', 'New Google review', 'Jobs won back', 'New referral')): sfx = 'ping'
         s.L.append(dict(t=t, out=out, anim=anim, html=page(html), sfx=sfx))
     def pan(s, t, img, x, y, w, h, y0, y1, t0, t1, out=None, imgw=None):
         s.L.append(dict(t=t, out=out, anim='up', pan=dict(img=img, x=x, y=y, w=w, h=h, y0=y0, y1=y1, t0=t0, t1=t1, imgw=imgw or w)))

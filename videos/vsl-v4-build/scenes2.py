@@ -418,8 +418,8 @@ s.l(155.0, pill(1110, 640, "+ more jobs", 'y', 30), sfx='twinkle')
 s.l(156.7, pill(1340, 640, "$0 on new leads", 'g', 28), sfx='chime')
 
 # ============ S20 Google Ads switch (v3b 123-128)
-s = Scene(158.8, 163.3)
-for i, (lab, t) in enumerate([("✓ Reviews", 159.2), ("✓ Posting", 159.6), ("✓ Website", 159.9)]):
+s = Scene(158.8, 165.25)
+for i, (lab, t) in enumerate([("✓ Reviews", 159.3), ("✓ Posting", 159.75), ("✓ Website", 160.2)]):
     s.l(t, pill(560 + i * 270, 70, lab, 'g', 27), sfx='tick')
 def tog(on):
     knob = "right:8px;" if on else "left:8px;"
@@ -427,26 +427,26 @@ def tog(on):
     return card(560, 250, 820, 230, f"""<div class='row' style='padding:50px 50px;gap:30px'><div style='width:90px;height:90px;border-radius:18px;background:#eef2ff;font-size:48px;display:flex;align-items:center;justify-content:center'>📢</div>
 <div style='flex:1'><div style='font-size:46px;font-weight:900;line-height:1.05'>Local Google Ads</div>{sub}</div>
 <div style='position:relative;width:170px;height:88px;border-radius:44px;background:{'#22c55e' if on else '#d1d5db'}'><div class='a' style='top:8px;{knob}width:72px;height:72px;border-radius:50%;background:#fff'></div></div></div>""", 'border-radius:18px;')
-s.l(160.6, tog(False), out=161.6)
-s.l(161.6, tog(True), anim='none', sfx='chime')
-s.l(161.9, pill(820, 540, "🚀 Ads switched on", 'y', 30), sfx='twinkle')
-s.cursor((160.2, 1500, 980), (161.4, 1250, 375), (163.3, 1260, 380))
-s.click(161.55)
+s.l(160.6, tog(False), out=161.75)
+s.l(161.75, tog(True), anim='none', sfx='chime')
+s.l(162.2, pill(820, 540, "🚀 Ads switched on", 'y', 30), sfx='twinkle')
+s.l(163.6, pill(780, 630, "📈 Revenue even higher", 'g', 30), sfx='chime')
+s.cursor((160.4, 1500, 980), (161.55, 1250, 375), (165.25, 1260, 380))
+s.click(161.7)
 
 # ============ S21 sponsored (v3b 128-133)
-s = Scene(163.3, 169.75)
+s = Scene(165.25, 169.75)
 sa = lambda q: f"<div class='card' style='left:470px;top:150px;width:1000px;height:640px;border-radius:20px'><div class='row' style='padding:24px 32px;gap:16px;font-size:28px;border-bottom:1px solid #eef0f4'>{G(32)} {q}</div></div>"
-s.typing(163.35, 163.9, 'auto repair near me', sa)
-s.l(164.0, f"""<div class='a' style='left:494px;top:250px;width:952px;height:200px;background:#fdf6dc;border:4px solid #f3b200;border-radius:12px;padding:20px 26px'>
+s.typing(165.3, 165.8, 'auto repair near me', sa)
+s.l(165.9, f"""<div class='a' style='left:494px;top:250px;width:952px;height:200px;background:#fdf6dc;border:4px solid #f3b200;border-radius:12px;padding:20px 26px'>
 <div style='font-size:19px;font-weight:800'>Sponsored</div><div class='row' style='gap:18px;margin-top:10px'><div style='width:150px;height:56px;border-radius:8px;background:#0f1b3d;display:flex;align-items:center;justify-content:center'><img src='{I['cl_logo']}' style='height:46px'></div>
 <div style='font-size:34px;font-weight:700;color:#1f1fa3'>Clauser's Service Center</div></div><div style='font-size:22px;margin-top:10px'>{stars(5,22)} 5.0 (100) · Open now · Auburn, PA</div>
 <div class='a' style='right:26px;top:40px;background:#22c55e;color:#fff;font-weight:800;font-size:26px;padding:14px 30px;border-radius:12px'>📞 Call</div></div>""")
 for i in range(3):
-    s.l(164.3 + i * 0.15, sfx=False, html=f"<div class='a' style='left:500px;top:{490+i*95}px;width:940px;height:95px'><div class='a' style='left:30px;top:22px;width:48px;height:48px;border-radius:50%;background:#e5e7eb'></div><div class='a sk1' style='left:110px;top:26px;width:330px'></div><div class='a sk2' style='left:110px;top:54px;width:520px'></div></div>")
-s.l(164.1, pill(1500, 230, "⬆️ Very top of Google", 'y', 28), sfx='chime')
-s.l(166.2, pill(1500, 330, "📍 Nearby customer", 'w', 28), sfx='chime')
-s.l(168.2, pill(1500, 430, "📞 They call you", 'g', 28), sfx='chime')
-s.cursor((166.0, 1600, 980), (167.6, 1380, 310), (169.7, 1385, 315))
+    s.l(166.15 + i * 0.15, sfx=False, html=f"<div class='a' style='left:500px;top:{490+i*95}px;width:940px;height:95px'><div class='a' style='left:30px;top:22px;width:48px;height:48px;border-radius:50%;background:#e5e7eb'></div><div class='a sk1' style='left:110px;top:26px;width:330px'></div><div class='a sk2' style='left:110px;top:54px;width:520px'></div></div>")
+s.l(166.6, pill(1500, 230, "📍 Nearby customer", 'w', 28), sfx='chime')
+s.l(168.2, pill(1500, 330, "📞 They call you", 'g', 28), sfx='chime')
+s.cursor((166.3, 1600, 980), (167.6, 1380, 310), (169.7, 1385, 315))
 s.click(167.9)
 
 # ============ S22 US map (v3b 133-150)

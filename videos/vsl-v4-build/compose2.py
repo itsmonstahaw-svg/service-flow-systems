@@ -180,7 +180,7 @@ while i < len(words):
     if w == 'has' and i + 2 < len(words) and words[i + 1][2] == 'been' and words[i + 2][2] == 'on':
         w = 'explaining'; e = words[i + 2][1]; i += 2
     ws.append([s, e, w]); i += 1
-KEY = {'michael', 'service', 'flow', 'systems', 'google', 'reviews', 'reviews,', '80', 'brendan', 'brendan.', "brendan's", '34', 'best', 'auto', 'repair', 'two', 'minutes', 'first', 'first.', 'photo', 'card', 'name', '100', 'four', 'weeks', 'five', 'stars', 'privately', 'good', 'rank', 'higher', 'calls', 'calls.', 'facebook', 'instagram', 'every', 'single', 'day', 'trust', 'call', 'missed', 'text', 'seconds', 'job', 'website', '40-page', 'service', 'brake', 'auburn', 'quote', 'form', 'chat', 'widget', 'phone', 'buried', 'mobile', 'app', 'lead', 'one', 'place', 'cracks', 'full', 'year', 'friends', 'family', 'ads', 'top', 'hvac', 'california', 'oil', 'change', 'new', 'york', 'handyman', 'ohio', 'mechanic', 'georgia', 'detailer', 'alabama', 'same', 'fix', 'leads', 'jobs', 'two-week', 'free', 'trial', 'contract', 'cancel', 'testimonials', 'proud', 'quick', 'business', 'happy', 'customers', 'real', 'work', 'low', 'losing', 'jobs'}
+KEY = {'michael', 'service', 'flow', 'systems', 'google', 'reviews', 'reviews,', '80', 'brendan', 'brendan.', "brendan's", '34', 'best', 'auto', 'repair', 'two', 'minutes', 'first', 'first.', 'photo', 'card', 'name', '100', 'four', 'weeks', 'five', 'stars', 'privately', 'good', 'rank', 'higher', 'calls', 'calls.', 'facebook', 'instagram', 'every', 'single', 'day', 'trust', 'call', 'missed', 'text', 'seconds', 'job', 'website', '40-page', 'service', 'brake', 'auburn', 'quote', 'form', 'chat', 'widget', 'phone', 'buried', 'mobile', 'app', 'lead', 'one', 'place', 'cracks', 'full', 'year', 'friends', 'family', 'ads', 'top', 'hvac', 'california', 'oil', 'change', 'new', 'york', 'handyman', 'ohio', 'mechanic', 'georgia', 'detailer', 'alabama', 'same', 'fix', 'leads', 'jobs', 'two-week', 'free', 'trial', 'contract', 'cancel', 'testimonials', 'proud', 'quick', 'business', 'happy', 'customers', 'real', 'work', 'low', 'revenue', 'losing', 'jobs'}
 def iskey(w): return w.lower().strip('.,?!') in {k.strip('.,?!') for k in KEY}
 chunks = []; cur = []
 for k, (s, e, w) in enumerate(ws):
@@ -236,6 +236,11 @@ def frame(t, cam):
             reg = out[y0:y0 + hh, L['x']:L['x'] + L['w']].astype(np.float32)
             out[y0:y0 + hh, L['x']:L['x'] + L['w']] = (reg * (1 - op) + crop * op).astype(np.uint8)
     draw_cursor(out, t)
+    # cutaway: hide the bubble while the re-recorded voiceover line plays (no lip sync)
+    CA, CB, FD = 158.7, 165.15, 0.25
+    k = 1.0
+    if CA - FD < t < CB + FD: k = max(0.0, min(1.0, max((CA - t) / FD, (t - CB) / FD)))
+    pre = out[BY:BY + BH + 8, BX:BX + BW].copy() if k < 1 else None
     # bubble: shadow, white border, video
     r = out[BY + 8:BY + 8 + BH, BX:BX + BW].astype(np.float32)
     out[BY + 8:BY + 8 + BH, BX:BX + BW] = (r * (1 - SH[..., None])).astype(np.uint8)
@@ -243,6 +248,8 @@ def frame(t, cam):
     r = r * (1 - MO) + 255 * MO
     r = r * (1 - MI) + cam.astype(np.float32) * MI
     out[BY:BY + BH, BX:BX + BW] = r.astype(np.uint8)
+    if pre is not None:
+        out[BY:BY + BH + 8, BX:BX + BW] = (pre * (1 - k) + out[BY:BY + BH + 8, BX:BX + BW] * k).astype(np.uint8)
     c = caption(t)
     if c is not None:
         y0, x0, rgb, a = c

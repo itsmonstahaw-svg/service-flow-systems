@@ -45,9 +45,9 @@ from collections import Counter
 print('sounds placed:', dict(Counter(k for _, k in used)))
 print('first 40s:', [(round(t, 2), k) for t, k in used if t < 40])
 track.astype(np.float32).tofile('/tmp/sfx.raw')
-o = subprocess.run(['ffmpeg', '-nostats', '-i', '/home/claude/raw.mp4', '-t', str(END), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+o = subprocess.run(['ffmpeg', '-nostats', '-i', '/tmp/voice_edit.wav', '-t', str(END), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
 I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', o)[-1]); g = -12.8 - I
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/home/claude/raw.mp4', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '/tmp/sfx.raw',
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/voice_edit.wav', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '/tmp/sfx.raw',
                 '-filter_complex', f'[0:a]aresample={SR},aformat=channel_layouts=mono,volume={g}dB[v];[v][1:a]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.8:level=false,aformat=channel_layouts=stereo[a]',
                 '-map', '[a]', '-t', str(END), '-c:a', 'pcm_s16le', '/tmp/mix.wav'], check=True)
 o = subprocess.run(['ffmpeg', '-nostats', '-i', '/tmp/mix.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr

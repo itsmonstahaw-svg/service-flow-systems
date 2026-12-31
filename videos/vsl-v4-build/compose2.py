@@ -220,7 +220,7 @@ def caption(t):
 
 # ---- chapter tab bar + scene shrink (content moved below the bar) ----
 CHAPTERS = [("⭐ Reviews", 6.9), ("📣 Posting", 61.5), ("💬 Text back", 82.7), ("🌐 Website", 102.1),
-            ("📱 Lead app", 131.24), ("🔁 Follow-up", 145.4), ("📢 Google Ads", 158.8), ("🚀 Get started", 169.8)]
+            ("📱 Lead app", 131.24), ("🔁 12-month follow-up", 145.4), ("📢 Google Ads", 158.8), ("🚀 Get started", 169.8)]
 TAB_ON = 28.0
 SC, SY = 0.92, 66
 SX = int((W - W * SC) / 2)

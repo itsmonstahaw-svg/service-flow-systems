@@ -4386,8 +4386,8 @@ a.vrev-pill:hover { border-color: rgba(251,185,23,.6); background: rgba(255,255,
 .tp-sb { display: flex; justify-content: space-between; padding: 12px 22px 0; font-weight: 700; font-size: 12px; }
 .tp-sbi { width: 34px; height: 10px; border-radius: 3px; background: linear-gradient(90deg,#111 60%,#bbb 60%); }
 .tp-home { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 96px; height: 4px; border-radius: 3px; background: #111; opacity: .8; }
-.tp-screen { position: absolute; inset: 40px 12px 20px; display: flex; flex-direction: column; gap: 10px; opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .45s; pointer-events: none; }
-.tp-screen.on { opacity: 1; transform: none; }
+.tp-screen { position: absolute; inset: 40px 12px 20px; display: flex; flex-direction: column; gap: 10px; opacity: 0; transform: translateY(10px); transition: opacity .18s, transform .18s; pointer-events: none; }
+.tp-screen.on { opacity: 1; transform: none; transition: opacity .4s .18s, transform .4s .18s; }
 .tp-chead { display: flex; align-items: center; gap: 9px; padding: 8px 4px 10px; border-bottom: 1px solid #e3e5ea; }
 .tp-chead img { width: 34px; height: 34px; object-fit: contain; border-radius: 50%; background: #0c1730; padding: 3px; }
 .tp-chead b { display: block; font-size: 13px; } .tp-chead span { font-size: 11px; color: #6b7280; }

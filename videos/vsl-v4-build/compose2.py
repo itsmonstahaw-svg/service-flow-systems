@@ -217,6 +217,69 @@ def caption(t):
             return cap_img(ci, max(1, n))
     return None
 
+
+# ---- chapter tab bar + scene shrink (content moved below the bar) ----
+CHAPTERS = [("⭐ Reviews", 6.9), ("📣 Posting", 61.5), ("💬 Text back", 82.7), ("🌐 Website", 102.1),
+            ("📱 Lead app", 131.24), ("🔁 Follow-up", 145.4), ("📢 Google Ads", 158.8), ("🚀 Get started", 169.8)]
+TAB_ON = 28.0
+SC, SY = 0.92, 66
+SX = int((W - W * SC) / 2)
+SW, SH_ = int(W * SC), int(Hh * SC)
+_fm = np.zeros((SH_, SW), np.float32); _fm[:] = 1
+for i in range(40):
+    v = (i + 1) / 41
+    _fm[i, :] = np.minimum(_fm[i, :], v); _fm[-1 - i, :] = np.minimum(_fm[-1 - i, :], v)
+    _fm[:, i] = np.minimum(_fm[:, i], v); _fm[:, -1 - i] = np.minimum(_fm[:, -1 - i], v)
+FEATHER = _fm[..., None]
+TABF = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Bold.otf', 22)
+EMOJI = None
+try:
+    EMOJI = ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf', 109)
+except Exception: pass
+def _pill_img(label, active):
+    em, txt = label.split(' ', 1)
+    tw = int(TABF.getlength(txt)); ew = 24 if EMOJI else 0
+    w, h = tw + ew + 40 + (8 if EMOJI else 0), 44
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if active:
+        d.rounded_rectangle((0, 0, w - 1, h - 1), 22, fill=(240, 176, 4, 255))
+        col = (16, 24, 40, 255)
+    else:
+        d.rounded_rectangle((0, 0, w - 1, h - 1), 22, fill=(255, 255, 255, 18), outline=(255, 255, 255, 40), width=1)
+        col = (255, 255, 255, 170)
+    x = 20
+    if EMOJI:
+        e = Image.new('RGBA', (140, 140), (0, 0, 0, 0)); ImageDraw.Draw(e).text((0, 0), em, font=EMOJI, embedded_color=True)
+        bb = e.getbbox() or (0, 0, 136, 128); e = e.crop(bb).resize((22, 22), Image.LANCZOS)
+        if not active: e.putalpha(Image.eval(e.getchannel('A'), lambda a: int(a * 0.7)))
+        im.alpha_composite(e, (x, 11)); x += 30
+    d.text((x, 10), txt, font=TABF, fill=col)
+    return im
+def _bar(active_i):
+    ims = [_pill_img(l, i == active_i) for i, (l, _) in enumerate(CHAPTERS)]
+    gap = 10; tw = sum(i.width for i in ims) + gap * (len(ims) - 1)
+    bar = Image.new('RGBA', (tw + 24, 60), (0, 0, 0, 0)); d = ImageDraw.Draw(bar)
+    d.rounded_rectangle((0, 0, tw + 23, 59), 30, fill=(8, 14, 32, 150), outline=(255, 255, 255, 28), width=1)
+    x = 12
+    for i in ims: bar.alpha_composite(i, (x, 8)); x += i.width + gap
+    a = np.asarray(bar).astype(np.float32)
+    return a[..., :3], a[..., 3:] / 255
+BARS = [_bar(i) for i in range(len(CHAPTERS))]
+BAR_Y = 12
+def draw_tabs(out, t):
+    if t < TAB_ON - 0.4: return
+    fade = min(1, (t - (TAB_ON - 0.4)) / 0.4)
+    ci = max(i for i, (_, a) in enumerate(CHAPTERS) if a <= max(t, TAB_ON))
+    rgb, al = BARS[ci]
+    ca = CHAPTERS[ci][1]
+    if ci > 0 and t - ca < 0.3:
+        u = (t - ca) / 0.3; prgb, pal = BARS[ci - 1]
+        rgb = prgb * (1 - u) + rgb * u; al = pal * (1 - u) + al * u
+    h, w = al.shape[:2]; x0 = (W - w) // 2
+    reg = out[BAR_Y:BAR_Y + h, x0:x0 + w].astype(np.float32)
+    a = al * fade
+    out[BAR_Y:BAR_Y + h, x0:x0 + w] = (reg * (1 - a) + rgb * a).astype(np.uint8)
+
 def frame(t, cam):
     out = BG.copy()
     for kind, L, op, dy, tt, dx, s_ in scene_layers(t):
@@ -236,6 +299,21 @@ def frame(t, cam):
             reg = out[y0:y0 + hh, L['x']:L['x'] + L['w']].astype(np.float32)
             out[y0:y0 + hh, L['x']:L['x'] + L['w']] = (reg * (1 - op) + crop * op).astype(np.uint8)
     draw_cursor(out, t)
+    # shrink the scene so it sits under the chapter bar
+    u = min(1.0, max(0.0, (t - (TAB_ON - 0.45)) / 0.45)); u = u * u * (3 - 2 * u)
+    if u >= 1:
+        sm = cv2.resize(out, (SW, SH_), interpolation=cv2.INTER_AREA).astype(np.float32)
+        out = BG.copy()
+        reg = out[SY:SY + SH_, SX:SX + SW].astype(np.float32)
+        out[SY:SY + SH_, SX:SX + SW] = (reg * (1 - FEATHER) + sm * FEATHER).astype(np.uint8)
+    elif u > 0:
+        sc = 1 - (1 - SC) * u; sw, sh = int(W * sc), int(Hh * sc); sx, sy = (W - sw) // 2, int(SY * u)
+        sm = cv2.resize(out, (sw, sh), interpolation=cv2.INTER_AREA).astype(np.float32)
+        fm = cv2.resize(FEATHER[..., 0], (sw, sh))[..., None] if u > 0.05 else np.ones((sh, sw, 1), np.float32)
+        out = BG.copy()
+        reg = out[sy:sy + sh, sx:sx + sw].astype(np.float32)
+        out[sy:sy + sh, sx:sx + sw] = (reg * (1 - fm) + sm * fm).astype(np.uint8)
+    draw_tabs(out, t)
     # cutaway: hide the bubble while the re-recorded voiceover line plays (no lip sync)
     CA, CB, FD = 158.7, 165.15, 0.25
     k = 1.0
@@ -258,8 +336,8 @@ def frame(t, cam):
         out[y0:y0 + h, x0:x0 + w] = (reg * (1 - a) + rgb * a).astype(np.uint8)
     # progress bar
     pw = int(W * min(1, t / END))
-    out[1074:1080, :] = (out[1074:1080, :] * 0.6).astype(np.uint8)
-    out[1074:1080, :pw] = 235
+    out[1072:1080, :] = (out[1072:1080, :] * 0.45).astype(np.uint8)
+    out[1072:1080, :pw] = (4, 176, 240)[::-1]
     return out
 
 def cam_reader(start=0.0):
